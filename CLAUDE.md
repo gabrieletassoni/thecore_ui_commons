@@ -2,7 +2,7 @@
 
 ## What this is
 
-A Rails engine gem (v3.5.0, Rails 7.2 or 8.1; the suite runs on 8.1) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, ECharts helpers, and Swagger versioning support.
+A Rails engine gem (v3.5.1, Rails 7.2 or 8.1; the suite runs on 8.1) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, ECharts helpers, and Swagger versioning support.
 
 ## Running tests
 
@@ -73,8 +73,11 @@ Configured in the GitHub repository settings, not in files:
   issue (see Agent skills).
 - `config/brakeman.ignore` (for a local `brakeman` run) records the High `ForgerySetting` on
   `ApplicationController` as a false positive: `ConcernCommonApplicationController`, included at
-  boot by `config/initializers/after_initialize.rb`, calls `protect_from_forgery prepend: true`.
-  Each entry's `note` says why.
+  boot by `config/initializers/after_initialize.rb`, calls `protect_from_forgery with: :null_session,
+  prepend: true`. Each entry's `note` says why. `:null_session` (not `:exception`) is deliberate
+  (GitHub #7): a request without a valid token runs against a throwaway session and cookie jar, so a
+  forged sign-in sets no cookie and a forged sign-out ends nothing; no other cookie action changes
+  state and the JSON API has no cookies. `test/integration/forgery_null_session_test.rb` pins it.
 
 ## Agent skills
 
