@@ -2,13 +2,13 @@
 
 ## What this is
 
-A Rails engine gem (v3.3.5) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, ECharts helpers, and Swagger versioning support.
+A Rails engine gem (v3.5.1, Rails 7.2 or 8.1; the suite runs on 8.1) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, ECharts helpers, and Swagger versioning support.
 
 ## Running tests
 
 ```bash
-bundle exec ruby -Itest test/thecore_ui_commons_test.rb
-bundle exec ruby -Itest test/integration/swagger_test.rb
+bin/test                                          # full suite
+bin/test test/integration/forgery_null_session_test.rb   # one file
 ```
 
 Tests run on **PostgreSQL only** (the sole DB target of all Thecore gems and host apps — never SQLite). `test/dummy/config/database.yml` uses the `postgresql` adapter (`PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`, defaulting to `db`/`5432`/`postgres`/`postgres`) with databases `thecore_ui_commons_{development,test,production}`. When `DATABASE_URL` is set (the devcontainer points it at the host app's dev DB), `test/dummy/config/boot.rb` keeps its server/credentials but rewrites the database name to `thecore_ui_commons_<RAILS_ENV>`, so no entry point (tests, `bin/rails db:*`, `db:test:prepare`) can ever touch the host's databases. One-time setup: `cd test/dummy && RAILS_ENV=test bin/rails db:create`. Full suite: `bin/test`.

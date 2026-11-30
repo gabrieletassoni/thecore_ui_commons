@@ -5,8 +5,9 @@ module ConcernCommonApplicationController
   extend ActiveSupport::Concern
   
   included do
-    # protect_from_forgery prepend: true
-    protect_from_forgery prepend: true
+    # :null_session on purpose (GitHub #7): a tokenless request gets a throwaway session and cookie
+    # jar, so a forged sign-in or sign-out neither creates nor ends a session.
+    protect_from_forgery with: :null_session, prepend: true
     
     rescue_from CanCan::AccessDenied do |exception| 
       redirect_to main_app.root_url, alert: exception.message 

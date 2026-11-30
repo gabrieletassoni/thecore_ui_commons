@@ -20,7 +20,7 @@
       "cwe_id": [
         352
       ],
-      "note": "False positive (host Odoo #5884). config/initializers/after_initialize.rb includes ConcernCommonApplicationController into ApplicationController, and that concern calls protect_from_forgery prepend: true. Brakeman reads the class body only and can't see a module included at boot."
+      "note": "False positive (host Odoo #5884). config/initializers/after_initialize.rb includes ConcernCommonApplicationController into ApplicationController, and that concern calls protect_from_forgery with: :null_session, prepend: true. Brakeman reads the class body only and can't see a module included at boot. :null_session is deliberate (GitHub #7): a forged sign-in or sign-out runs against a throwaway session, so it neither creates nor ends one; test/integration/forgery_null_session_test.rb pins it."
     }
   ],
   "brakeman_version": "8.1.0"

@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.1] - 2026-11-30
+
+### Changed
+- `ConcernCommonApplicationController` states its CSRF strategy explicitly: `protect_from_forgery with: :null_session, prepend: true` (it was the implicit default), with a comment on why. No behaviour change (GitHub #7).
+
+### Added
+- `test/integration/forgery_null_session_test.rb`: with forgery protection on, a sign-in without a valid token sets no cookie and signs nobody in, a sign-out without a token leaves the session signed in, and a sign-in with the form's token works.
+
 ## [3.5.0] - 2026-11-25
 
 ### Removed
