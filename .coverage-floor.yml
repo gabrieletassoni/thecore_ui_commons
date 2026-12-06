@@ -1,0 +1,5 @@
+# Coverage floor (percent) of the ATOM CI line's test job: CI fails below it. Set at the coverage
+# measured by CI when thecore_ui_commons joined the line (thecore_ui_commons#9, 2026-12-06:
+# line 58.65, branch 15.00); raise it by hand after each Behaviour inventory seam lands, never lower it.
+line: 58.6
+branch: 15.0
