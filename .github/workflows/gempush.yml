@@ -1,7 +1,8 @@
 # Thin caller of the ATOM CI line (thecore ADR 0011): lint, Dummy app tests, security, SBOM and the
 # licence report at every push / PR and nightly, and on release/3 the gem is published only when
-# every job is green. Licence gate report-only until this gem declares its licence
-# (thecore_ui_commons#8), then add `licence-gate: blocking` under `with:`.
+# every job is green. This gem declares MIT (thecore_ui_commons#8), but the licence gate reports only
+# until its dependencies are clean: spreadsheet (GPL-3.0), through thecore_backend_commons' roo-xls
+# (thecore_backend_commons#9). Then add `licence-gate: blocking` under `with:`.
 name: ATOM CI
 
 on:
