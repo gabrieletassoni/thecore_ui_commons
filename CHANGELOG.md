@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.6.0] - 2026-12-06
+
+### Changed
+- On the ATOM CI line `atom-ci/v3` (thecore_ui_commons#9, thecore ADR 0011-0016): lint (rubocop on the shared base, offences frozen in `.rubocop_todo.yml` on 2026-12-06), the Dummy app suite on PostgreSQL with a SimpleCov floor (`.coverage-floor.yml`), brakeman and bundler-audit, the gem SBOM (CycloneDX, attached to this GitHub release with its `.sha256`) and the licence report, at every push, at release and nightly. Replaces the old test-and-publish workflow. The licence gate stays report-only while spreadsheet (GPL-3.0) comes in through thecore_backend_commons' roo-xls (thecore_backend_commons#9).
+- The gemspec declares `rails >= 8.1, < 8.2`: Rails 7.2 is no longer supported (every release/3 host is on Rails 8.1). The Gemfile holds only `gemspec` and the dev/test gems; its `RAILS_VERSION=7.2` switch is gone.
+- `config/routes.rb` calls `ThecoreAuthCommons.oauth_vars?` directly: the `respond_to?` probe was dead, the method exists in every thecore_auth_commons this gem allows.
+- The Dummy app's test database is `THECORE_UI_COMMONS_TEST_DB` (default `thecore_ui_commons_test`), created and migrated by the test helper; the suite never sees `REDIS_URL`.
+
+### Added
+- The MIT licence: `LICENSE` and `spec.license = "MIT"` (thecore_ui_commons#8).
+- `docs/BEHAVIOUR_INVENTORY.md`, empty, with the classification of the optional integrations (thecore ADR 0014).
+
 ## [3.5.1] - 2026-11-30
 
 ### Changed
