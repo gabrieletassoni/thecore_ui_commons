@@ -12,5 +12,7 @@ $LOAD_PATH.unshift File.expand_path("../../../lib", __dir__)
 # spawns for pending schema) is covered: keep DATABASE_URL's server/credentials, but always
 # use this gem's own per-environment database.
 if ENV["DATABASE_URL"].to_s.start_with?("postgres")
-  ENV["DATABASE_URL"] = ENV["DATABASE_URL"].sub(%r{/[^/?]*(?=\?|\z)}, "/thecore_ui_commons_#{ENV.fetch("RAILS_ENV", "development")}")
+  rails_env = ENV.fetch("RAILS_ENV", "development")
+  name = rails_env == "test" ? ENV.fetch("THECORE_UI_COMMONS_TEST_DB", "thecore_ui_commons_test") : "thecore_ui_commons_#{rails_env}"
+  ENV["DATABASE_URL"] = ENV["DATABASE_URL"].sub(%r{/[^/?]*(?=\?|\z)}, "/#{name}")
 end
