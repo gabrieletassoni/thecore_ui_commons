@@ -1,6 +1,7 @@
-# PostgreSQL only: Postgres is the sole DB target of all Thecore gems and host apps.
-# When DATABASE_URL is set (e.g. in the devcontainer), config/boot.rb rewrites its database
-# name to thecore_ui_commons_<env>, so tests never touch the host app's databases.
+# PostgreSQL only: Postgres is the sole DB target of all Thecore gems and host apps. The test
+# database name comes from THECORE_UI_COMMONS_TEST_DB, so parallel runs use their own databases on
+# the same server; the test helper creates and migrates it. When DATABASE_URL is set (e.g. in the
+# devcontainer), config/boot.rb points it at the same name, so tests never touch the host's databases.
 default: &default
   adapter: postgresql
   encoding: unicode
@@ -16,7 +17,7 @@ development:
 
 test:
   <<: *default
-  database: thecore_ui_commons_test
+  database: <%= ENV.fetch("THECORE_UI_COMMONS_TEST_DB", "thecore_ui_commons_test") %>
 
 production:
   <<: *default
