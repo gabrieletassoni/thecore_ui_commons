@@ -58,12 +58,12 @@ ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced b
 | UIC-002 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-003 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-004 | other | confirmed | `test/thecore_ui_commons_test.rb` |
-| UIC-005 | host contract | disputed: [#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11) | existing, not id-named: `test/integration/swagger_test.rb` |
+| UIC-005 | host contract | confirmed | `test/integration/swagger_test.rb` |
 | UIC-006 | host contract | disputed: [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12) | existing, not id-named: `test/integration/swagger_test.rb` |
-| UIC-007 | security | disputed: [#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11) | existing, not id-named: `test/integration/swagger_test.rb` |
+| UIC-007 | security | confirmed | `test/integration/swagger_test.rb` |
 | UIC-008 | security | disputed: [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12) | |
-| UIC-009 | other | confirmed | |
-| UIC-010 | other | confirmed | existing, not id-named: `test/integration/swagger_test.rb` |
+| UIC-009 | other | confirmed | `test/integration/swagger_test.rb` |
+| UIC-010 | other | confirmed | `test/integration/swagger_test.rb` |
 
 **UIC-001 Version discovery reads the host's routes.** Given routes whose paths are
 `/api/v2/info/swagger(.:format)`, `/api/v3/info/swagger(.:format)`, `/api/v2/users(.:format)` and
@@ -92,10 +92,13 @@ returned until it is set back to `nil`. Fixed in 3.7.0
 ([#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10)): before it, the routes were
 scanned again on every call.
 
-**UIC-005 The bare page redirects to v2.** *Today*: Given any host, when `GET /info/swagger`, `/info/swagger/`
-or `/info/swagger?x=1`, then `301` to `http://www.example.com/info/swagger/v2` (the query is dropped);
-`GET /info/swagger.json` answers `301` to `/info/swagger.json/v2`. The redirect keeps the request's
-own path prefix (read only for `RAILS_RELATIVE_URL_ROOT`). *Intended* (maintainer, 2026-12-13, [#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): `GET /info/swagger` answers `302` to the highest discovered version (`v2` when none is discovered); `GET /info/swagger.json` answers `404`.
+**UIC-005 The bare page redirects to the highest version.** Given discovered versions `["v2", "v3"]`,
+when `GET /info/swagger`, `/info/swagger/` or `/info/swagger?x=1`, then `302` to
+`http://www.example.com/info/swagger/v3` (the query is dropped); with no discovered version, `302` to
+`…/info/swagger/v2`. `GET /info/swagger.json` (any format suffix on the bare path) answers `404`. The
+redirect keeps the request's own path prefix (read only for `RAILS_RELATIVE_URL_ROOT`). Fixed in 3.7.0
+([#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): before it, the redirect was
+always a `301` to `v2`, and `/info/swagger.json` redirected to `/info/swagger.json/v2`.
 
 **UIC-006 The Swagger UI page.** *Today*: Given any version segment, when `GET /info/swagger/v99` with no
 session, then `200` HTML in the `swagger` layout (no doctype, no Bootstrap or jQuery): the Swagger UI
@@ -107,10 +110,13 @@ deepLinking: true, …, layout: 'StandaloneLayout'})`. The URL is
 written (`https://www.example.com:443/…` over HTTPS); with `RAILS_RELATIVE_URL_ROOT=/backend` it is
 `https://www.example.com:443/backend/api/v2/info/swagger.json` (read at each request). *Intended* (maintainer, 2026-12-13, [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)): Swagger UI 5.x (swagger-ui-dist, Apache-2.0) is vendored in the gem and served by the host's Sprockets (no CDN), initialised from an asset script (no inline script) with `queryConfigEnabled: false`; the spec URL is path-only, `<RAILS_RELATIVE_URL_ROOT>/api/<version>/info/swagger.json`. The page stays public (maintainer, 2026-12-13).
 
-**UIC-007 The version segment is stripped to letters and digits.** *Today*: Given the path
-`/info/swagger/v2%3Cscript%3E`, when requested, then `200` and the spec URL ends in
-`/api/v2script/info/swagger.json` (no `<script>` in the page); `/info/swagger/%20` gives
-`/api//info/swagger.json`; `/info/swagger/V2` keeps `V2`. Any version, known or not, answers `200`. *Intended* (maintainer, 2026-12-13, [#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): a version stripped to blank, or not among the discovered versions when discovery found at least one (`v99`, `V2`, `v2script`), answers `404`.
+**UIC-007 The version segment is stripped to letters and digits and must be served.** Given discovered
+versions `["v2", "v3"]`, when `GET /info/swagger/v3`, then `200`; `v99`, `V2`, `v2%3Cscript%3E`
+(stripped to `v2script`) and `%20` (stripped to blank) answer `404`. Given no discovered version (the
+Dummy app), `/info/swagger/v2%3Cscript%3E` renders with the spec URL ending in
+`/api/v2script/info/swagger.json` (no `<script>` in the page) and a blank one answers `404`. Fixed in
+3.7.0 ([#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): before it, any version,
+blank included, answered `200`.
 
 **UIC-008 The spec URL's host comes from the request headers.** *Today*: Given `GET /info/swagger/v2` with
 `Host: evil.example`, then the spec URL is `…://evil.example:443/api/v2/info/swagger.json`; with
@@ -122,8 +128,8 @@ allow-list in the test environment). *Intended* (maintainer, 2026-12-13, [#12](h
 **UIC-010 The Version Nav Banner.** Given discovered versions `["v2", "v3"]`, when
 `GET /info/swagger/v3`, then above `#swagger-ui` a `div#version-nav` with `API version:`, a link
 `<a href="/info/swagger/v2">v2</a>` and the current one as `<a href="#" class="current">v3</a>`
-(each link is the request path with its last segment replaced); for `/info/swagger/v9` both are links
-and none is current. With zero or one version there is no banner.
+(each link is the request path with its last segment replaced). With zero or one version there is no
+banner.
 
 ## Sign-in routes and layout
 
