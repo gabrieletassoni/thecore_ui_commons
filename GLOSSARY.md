@@ -56,7 +56,7 @@ A fixed strip rendered above the `#swagger-ui` div listing all discovered API ve
 _Avoid_: version switcher, version dropdown, version tabs
 
 **Version Discovery**:
-Server-side route introspection at application startup — scanning `Rails.application.routes` for paths matching `api/vN/info/swagger` — that determines which API versions the host app exposes. Result is stored in `ThecoreUiCommons.swagger_api_versions` and used to render the Version Nav Banner server-side.
+Server-side route introspection — scanning `Rails.application.routes` for paths ending in `/api/vN/info/swagger` — that determines which API versions the host app exposes. Scanned on first use and memoised in `ThecoreUiCommons.swagger_api_versions` until the routes are loaded again; used to render the Version Nav Banner server-side.
 _Avoid_: version detection, version enumeration, version scan, client-side probing
 
 ### Assets

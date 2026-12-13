@@ -25,7 +25,7 @@ Tests run on **PostgreSQL only** (the sole DB target of all Thecore gems and hos
 | File | Purpose |
 |---|---|
 | `lib/thecore_ui_commons.rb` | Module entry point; declares `mattr_accessor :swagger_api_versions` |
-| `lib/thecore_ui_commons/engine.rb` | Engine; `config.after_initialize` scans routes and sets `swagger_api_versions` |
+| `lib/thecore_ui_commons/engine.rb` | Engine; forgets the memoised Version Discovery on `after_routes_loaded` |
 | `app/controllers/info_controller.rb` | Serves Swagger UI page at `/info/swagger/:version` |
 | `app/views/info/swagger.html.erb` | Swagger UI view; server-rendered version nav via `content_for :version_nav` |
 | `app/views/layouts/swagger.html.erb` | Minimal layout; `yield :version_nav` slot sits above `#swagger-ui` |
@@ -36,7 +36,7 @@ Tests run on **PostgreSQL only** (the sole DB target of all Thecore gems and hos
 
 ## Architecture to know
 
-**Swagger versioning** — `model_driven_api` (a separate gem, not declared here) provides `api/vN/info/swagger.json` endpoints in host apps. At startup, `config.after_initialize` scans `Rails.application.routes` for paths matching `api/vN/info/swagger`, extracts the version identifiers, sorts them numerically, and stores them in `ThecoreUiCommons.swagger_api_versions`. The controller reads this to render the Version Nav Banner server-side — no client-side probing.
+**Swagger versioning** — `model_driven_api` (a separate gem, not declared here) provides `api/vN/info/swagger.json` endpoints in host apps. `ThecoreUiCommons.swagger_api_versions` scans `Rails.application.routes` on its first call for paths ending in `/api/vN/info/swagger` (optionally `(.:format)`), keeps one entry per version number sorted numerically, and memoises the list; the engine forgets it on `after_routes_loaded` (lazy first route load, code reload in development). ADR 0002 and its 2026-12-13 amendment. The controller reads this to render the Version Nav Banner server-side — no client-side probing.
 
 **Swagger layout** — has no Bootstrap or jQuery. The Swagger UI topbar is hidden via CSS (`display: none`). Custom CSS only. The `params[:version]` value is sanitized (`gsub(/[^a-zA-Z0-9]/, '')`) before use in URLs or JS.
 

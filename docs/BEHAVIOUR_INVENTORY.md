@@ -54,10 +54,10 @@ ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced b
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-001 | host contract | confirmed | existing, not id-named: `test/thecore_ui_commons_test.rb` |
-| UIC-002 | other | confirmed | existing, not id-named: `test/thecore_ui_commons_test.rb` |
-| UIC-003 | other | disputed: [#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10) | |
-| UIC-004 | other | disputed: [#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10) | |
+| UIC-001 | host contract | confirmed | `test/thecore_ui_commons_test.rb` |
+| UIC-002 | other | confirmed | `test/thecore_ui_commons_test.rb` |
+| UIC-003 | other | confirmed | `test/thecore_ui_commons_test.rb` |
+| UIC-004 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-005 | host contract | disputed: [#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11) | existing, not id-named: `test/integration/swagger_test.rb` |
 | UIC-006 | host contract | disputed: [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12) | existing, not id-named: `test/integration/swagger_test.rb` |
 | UIC-007 | security | disputed: [#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11) | existing, not id-named: `test/integration/swagger_test.rb` |
@@ -74,16 +74,23 @@ ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced b
 **UIC-002 Versions sort by number.** Given swagger routes for `v10`, `v2`, `v9`, when scanned, then
 `["v2", "v9", "v10"]`.
 
-**UIC-003 Loose matching.** *Today*: Given the paths `/api/v2/info/swagger(.:format)`,
-`/api/v2/info/swagger.json`, `/x/api/v1/info/swagger_other`, `/api/vx/info/swagger` and
-`/api/v01/info/swagger`, when scanned, then `["v1", "v01", "v2"]`: a duplicate version appears once,
-any path merely containing `/api/vN/info/swagger` counts, `vx` is ignored, and `v01` / `v1` are two
-versions of equal rank in input order. *Intended* (maintainer, 2026-12-13, [#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10)): only paths ending in `/api/vN/info/swagger` (optionally `(.:format)`) count and each version number appears once (its first spelling wins): the paths above give `["v1", "v2"]`.
+**UIC-003 Strict matching, one entry per version.** Given the paths `/api/v2/info/swagger(.:format)`,
+`/api/v2/info/swagger.json`, `/x/api/v1/info/swagger_other`, `/api/vx/info/swagger`,
+`/api/v1/info/swagger`, `/api/v01/info/swagger` and `/backend/api/v3/info/swagger`, when scanned, then
+`["v1", "v2", "v3"]`: only a path ending in `/api/vN/info/swagger` (optionally `(.:format)`) counts,
+whatever comes before it, and each version number appears once, in its first spelling (`v01` after
+`v1` is dropped). Fixed in 3.7.0 ([#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10)):
+before it, any path containing `/api/vN/info/swagger` counted and `v01` / `v1` were two versions
+(`["v1", "v01", "v2"]`).
 
-**UIC-004 No swagger route, and no caching.** *Today*: Given a host with no `api/vN/info/swagger` route (the
-Dummy app), when `ThecoreUiCommons.swagger_api_versions`, then `[]`. The value is computed from
-`Rails.application.routes` on every call (the instance variable stays `nil`); after
-`swagger_api_versions = ["v2", "v3"]` that list is returned until it is set back to `nil`. *Intended* (maintainer, 2026-12-13, [#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10)): the scan runs lazily once and is memoised; the memo is cleared whenever the routes are (re)loaded (`ActiveSupport.on_load(:after_routes_loaded)`); `swagger_api_versions=` still overrides it. CLAUDE.md, ADR 0002, README and GLOSSARY say so.
+**UIC-004 Discovery is scanned once and memoised.** Given a host with no `api/vN/info/swagger` route
+(the Dummy app), when `ThecoreUiCommons.swagger_api_versions`, then `[]`. The routes are scanned on the
+first call and the result is kept; whenever the routes are (re)loaded (the `after_routes_loaded` load
+hook, which Rails runs on the lazy first load and after a code reload in development) the memo is
+forgotten and the next call scans again. After `swagger_api_versions = ["v2", "v3"]` that list is
+returned until it is set back to `nil`. Fixed in 3.7.0
+([#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10)): before it, the routes were
+scanned again on every call.
 
 **UIC-005 The bare page redirects to v2.** *Today*: Given any host, when `GET /info/swagger`, `/info/swagger/`
 or `/info/swagger?x=1`, then `301` to `http://www.example.com/info/swagger/v2` (the query is dropped);

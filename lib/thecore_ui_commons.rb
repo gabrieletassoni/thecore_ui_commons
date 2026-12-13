@@ -16,22 +16,31 @@ require "omniauth/rails_csrf_protection"
 require "thecore_ui_commons/engine"
 
 module ThecoreUiCommons
+	# A route path counts only when it ends in /api/vN/info/swagger, with Rails' optional format.
+	SWAGGER_ROUTE = %r{/api/(v\d+)/info/swagger(?:\(\.:format\))?\z}
+
 	@swagger_api_versions = nil
+	@scanned_swagger_api_versions = nil
 
 	class << self
 		attr_writer :swagger_api_versions
 
+		# The API versions the host's routes serve a Swagger JSON for, sorted by number. Scanned lazily
+		# once (Rails 8 loads routes lazily, so a boot-time scan could see none) and memoised until the
+		# routes are loaded again (engine.rb); a list set with swagger_api_versions= wins.
 		def swagger_api_versions
-			@swagger_api_versions.nil? ? scan_swagger_routes(Rails.application.routes.routes) : @swagger_api_versions
+			@swagger_api_versions || (@scanned_swagger_api_versions ||= scan_swagger_routes(Rails.application.routes.routes))
+		end
+
+		def reset_swagger_api_versions!
+			@scanned_swagger_api_versions = nil
 		end
 	end
 
 	def self.scan_swagger_routes(routes)
 		routes
-			.map { |r| r.path.spec.to_s }
-			.grep(/\/api\/(v\d+)\/info\/swagger/)
-			.map { |p| p.match(/\/api\/(v\d+)\/info\/swagger/)[1] }
-			.uniq
+			.filter_map { |r| r.path.spec.to_s[SWAGGER_ROUTE, 1] }
+			.uniq { |v| v[1..].to_i }
 			.sort_by { |v| v[1..].to_i }
 	end
 
