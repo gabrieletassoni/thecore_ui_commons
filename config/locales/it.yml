@@ -1,62 +1,16 @@
 it:
+  # RailsAdmin navigation labels used by thecore_ui_rails_admin, mytask and the spot ATOMs (UIC-058).
   admin:
-    actions:
-      charts:
-        menu: Analisi
-        title: Grafici
-        breadcrumb: Grafici
-    links:
-      label: Collegamenti
     settings:
       label: Impostazioni
       advanced: Avanzate
       registries: Anagrafiche
       operations: Operatività
-    tools:
-      label: "Strumenti"
-  advanced: Impostazioni
-  contact: "Aiutaci a Migliorare"
-  current_user: Utente corrente
-  dashboard: "Pagina Iniziale"
-  devise:
-    omniauth:
-      labels:
-        entra_id:
-          html: Sign in con Microsoft <i class="fa fa-microsoft"></i>
-        google_oauth2:
-          html: Sign in con Google <i class="fa fa-google"></i>
-    sessions:
-      new:
-        login: Login
-        password: Password
-  dont_leve_or_drag_here: Upload in corso, si prega di non lasciare la pagina o trascinare qui altri file.
-  errors:
-    messages:
-      invalid: contiene caratteri non validi
+  # Importer keys: thecore-spot-items-importer defines its own, `loading` is used by several spot ATOMs
+  # (UIC-062).
   file_upload: Descrizione della procedura, prego aggiungere una traduzione per file_upload al file delle traduzioni.
   file_upload_subtitle: Descrizione aggiuntiva, prego aggiungere una traduzione per file_upload_subtitle al file delle traduzioni.
-  hello: "Ciao Mondo"
   import_success: Importazione completata con successo
   loading: Caricamento
-  main_records: Anagrafiche
-  manage: "Gestione"
   please_drag_and_drop_here: Trascinare qui i file da importare
   run_import: Forza l'importazione
-  sign_out: "Esci"
-  tiered_times:
-    dd:
-      zero: "0 Giorni"
-      one: "%{count} Giorno"
-      other: "%{count} Giorni"
-    hh:
-      zero: "0 Ore"
-      one: "%{count} Ora"
-      other: "%{count} Ore"
-    mm:
-      zero: "0 Minuti"
-      one: "%{count} Minuto"
-      other: "%{count} Minuti"
-    ss:
-      zero: "0 Secondi"
-      one: "%{count} Secondo"
-      other: "%{count} Secondi"

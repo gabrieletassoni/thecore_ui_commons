@@ -450,58 +450,61 @@ the latter on the sign-in page (UIC-022) and in RailsAdmin (UIRA-046).
 
 ## Translations
 
-`config/locales/{en,it}.yml`, `{en,it}.ra_settings.yml`, `{en,it}.simple_form.yml`, loaded into every
-host (engine locales load after the framework's, before the host's own).
+`config/locales/{en,it}.yml` and `{en,it}.ra_settings.yml`, loaded into every host (engine locales load
+after the framework's, before the host's own).
 
-Callers outside this gem: `admin.settings.label` (thecore_ui_rails_admin's `concern_settings.rb:13`,
-`concern_target.rb:10`, `concern_role.rb:10`, `concern_ldap_server.rb:17`, `concern_action.rb:10`,
-`concern_permission.rb:10`, `concern_predicate.rb:10`, `concern_role_user.rb:10`,
-`concern_permission_role.rb:10`, `concern_user.rb:34`; mytask's `rails_admin/office.rb:6`,
-`rails_admin/team.rb:6`), `admin.settings.registries` (thecore-spot-items-common
-`rails_admin/item.rb:6`), `admin.settings.advanced` (thecore-spot-items-importer
-`rails_admin/import_file.rb:6`); RailsAdmin's label of `ThecoreSettings::Setting`; the importer keys
-(`file_upload`, `file_upload_subtitle`, `please_drag_and_drop_here`, `run_import`, `loading`,
-`import_success`) are also defined by thecore-spot-items-importer, whose values win in MyTask IMAS
-(`Upload File`, `Esecuzione del comando`). `tiered_times` lost its only user when
-thecore_backend_commons 3.19.0 removed `Integer#to_tiered_times` (BC-075). No caller found for
-`admin.actions.charts`, `admin.links`, `admin.settings.operations`, `admin.tools`, `advanced`,
-`contact`, `current_user`, `dashboard`, `devise.omniauth.labels`, `devise.sessions.new.*`, `hello`,
-`main_records`, `manage`, `master_data`, `settings`, `sign_out`, `dont_leve_or_drag_here` (only the
-dead partial, UIC-039), or `simple_form.*` (no host bundles simple_form).
+Callers outside this gem: `admin.settings.label` (thecore_ui_rails_admin's `concern_settings.rb`,
+`concern_target.rb`, `concern_role.rb`, `concern_ldap_server.rb`, `concern_action.rb`,
+`concern_permission.rb`, `concern_predicate.rb`, `concern_role_user.rb`, `concern_permission_role.rb`,
+`concern_user.rb`; mytask's `rails_admin/office.rb`, `rails_admin/team.rb`), `admin.settings.registries`
+(thecore-spot-items-common `rails_admin/item.rb`), `admin.settings.advanced` (thecore-spot-items-importer
+`rails_admin/import_file.rb`); RailsAdmin's label of `ThecoreSettings::Setting`; the importer keys,
+also defined by thecore-spot-items-importer (whose values win in MyTask IMAS), and `loading` in several
+spot ATOMs' views. In 3.7.0 ([#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)) the
+`errors.messages.invalid` override, both `simple_form` locale files and every key with no caller were
+removed (grep of the ten hosts, MyTask IMAS, the ATOM checkouts and the Thecore gems in the hosts'
+bundles, 2026-12-13).
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-058 | host contract | disputed: [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23) | |
-| UIC-059 | host contract | disputed: [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23) | |
-| UIC-060 | host contract | disputed: [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23) | |
-| UIC-061 | other | disputed: [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23) | |
-| UIC-062 | other | disputed: [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23) | |
+| UIC-058 | host contract | confirmed | `test/translations_test.rb` |
+| UIC-059 | host contract | confirmed | `test/translations_test.rb` |
+| UIC-060 | host contract | confirmed | `test/translations_test.rb` |
+| UIC-061 | other | confirmed | `test/translations_test.rb` |
+| UIC-062 | other | confirmed | `test/translations_test.rb` |
 
-**UIC-058 RailsAdmin navigation labels.** *Today*: Given the locale `en`, then `admin.settings.label`
+**UIC-058 RailsAdmin settings navigation labels.** Given the locale `en`, then `admin.settings.label`
 `Settings`, `admin.settings.advanced` `Advanced`, `admin.settings.registries` `Registries`,
-`admin.settings.operations` `Operations`, `admin.links.label` `Links`, `admin.tools.label` `Tools`,
-`admin.actions.charts` `menu: Analisys`, `title: Charts`, `breadcrumb: Charts`; in `it`
-`Impostazioni`, `Avanzate`, `Anagrafiche`, `Operatività`, `Collegamenti`, `Strumenti`, `Analisi` /
-`Grafici` / `Grafici`. *Intended* (maintainer, 2026-12-13, [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): keep only `admin.settings.label`, `advanced`, `registries`, `operations`; `admin.actions.charts`, `admin.links`, `admin.tools` (no caller) are dropped.
+`admin.settings.operations` `Operations`; in `it` `Impostazioni`, `Avanzate`, `Anagrafiche`,
+`Operatività`. Fixed in 3.7.0 ([#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)):
+before it, the gem also defined `admin.actions.charts` (`menu: Analisys`), `admin.links.label` and
+`admin.tools.label`, which nothing reads.
 
-**UIC-059 The generic invalid message.** *Today*: Given a `User` with email `bad`, when validated in `en`,
-then the message is `Email Invalid characters`; `I18n.t("errors.messages.invalid")` is
-`Invalid characters` in `en` and `contiene caratteri non validi` in `it` (same in MyTask IMAS). *Intended* (maintainer, 2026-12-13, [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): drop the override: Rails' and rails-i18n's wording applies.
+**UIC-059 The generic invalid message is Rails' own.** Given a `User` with email `bad`, when validated,
+then no message reads `Invalid characters`: `I18n.t("errors.messages.invalid")` is Rails' `is invalid`
+in `en` and rails-i18n's wording in `it`. Fixed in 3.7.0
+([#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): before it, this gem replaced it
+for every model of every host with `Invalid characters` / `contiene caratteri non validi`.
 
-**UIC-060 The settings model's name.** *Today*: Given `ThecoreSettings::Setting.model_name.human`, then
-`Configurations` in `en` and `Configurazioni` in `it` (MyTask IMAS too); also `settings`
-`Settings`/`Impostazioni` and `master_data` `Registries`/`Anagrafiche`. *Intended* (maintainer, 2026-12-13, [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): keep the model name; the flat `settings` and `master_data` keys (no caller) are dropped.
+**UIC-060 The settings model's name.** Given `ThecoreSettings::Setting.model_name.human`, then
+`Configurations` in `en` and `Configurazioni` in `it` (MyTask IMAS too). No flat `settings` or
+`master_data` key: `settings` is thecore_settings' own tree (`settings.namespaces`, `settings.names`).
+Fixed in 3.7.0 ([#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): before it, the
+gem also defined `settings` `Settings`/`Impostazioni` (a string that could replace thecore_settings'
+Italian tree, depending on load order) and `master_data`, which nothing reads.
 
-**UIC-061 simple_form keys.** *Today*: Given `en`, `simple_form.yes` is `Yes`, `no` `No`,
-`required.html` `*`, `error_notification.default_message` `Please review the problems below:`; given
-`it`, `simple_form.yes` is missing (the keys are `[true, false, :required, :error_notification]`),
-`error_notification.default_message` `Per piacere, controlli gli errori riportati:`. *Intended* (maintainer, 2026-12-13, [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): drop both simple_form locale files.
+**UIC-061 No simple_form keys.** Given `en` or `it`, then `simple_form` is missing (no host bundles
+simple_form). Fixed in 3.7.0 ([#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)):
+before it, `{en,it}.simple_form.yml` defined them, the Italian `yes` / `no` read as YAML booleans.
 
-**UIC-062 Other keys.** *Today*: Given `en`, then `tiered_times.dd` gives `0 Days`, `1 Day`, `2 Days` for
-counts 0, 1, 2 (and `hh` Hours, `mm` Minutes, `ss` Seconds; Italian `Giorni`/`Ore`/`Minuti`/`Secondi`),
-`devise.omniauth.labels.entra_id.html` `Sign in with Microsoft <i class="fa-brands fa-microsoft"></i>`
-(Italian `Sign in con Microsoft <i class="fa fa-microsoft"></i>`, and the same for `google_oauth2`),
-and the flat keys of the seam paragraph with the values in `config/locales/{en,it}.yml`. *Intended* (maintainer, 2026-12-13, [#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): drop every key with no caller (the list in the seam paragraph, `tiered_times` included); the importer keys stay.
+**UIC-062 The importer keys stay, nothing else.** Given `en`, then `file_upload`,
+`file_upload_subtitle`, `please_drag_and_drop_here`, `run_import`, `loading` and `import_success` keep
+the values in `config/locales/{en,it}.yml` (thecore-spot-items-importer defines its own for all but
+`loading`, which several spot ATOMs' views use), and `advanced`, `contact`, `current_user`,
+`dashboard`, `devise.omniauth.labels`, `devise.sessions.new.*`, `dont_leve_or_drag_here`, `hello`,
+`main_records`, `manage`, `sign_out`, `tiered_times` are missing in both locales. Fixed in 3.7.0
+([#23](https://github.com/gabrieletassoni/thecore_ui_commons/issues/23)): before it, the gem defined
+them all with no caller (`tiered_times` lost its last one with thecore_backend_commons 3.19.0).
 
 ## Engine wiring and dependencies
 

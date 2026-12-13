@@ -1,6 +1,4 @@
 en:
-  settings: Settings
-  master_data: Registries
   activerecord:
     models:
       thecore_settings/setting: Configurations
