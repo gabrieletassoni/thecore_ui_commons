@@ -29,7 +29,7 @@ Tests run on **PostgreSQL only** (the sole DB target of all Thecore gems and hos
 | `app/controllers/info_controller.rb` | Serves Swagger UI page at `/info/swagger/:version` |
 | `app/views/info/swagger.html.erb` | Swagger UI view; server-rendered version nav via `content_for :version_nav` |
 | `app/views/layouts/swagger.html.erb` | Minimal layout; `yield :version_nav` slot sits above `#swagger-ui` |
-| `config/routes.rb` | `/info/swagger` (301 → v2) + `/info/swagger/:version` |
+| `config/routes.rb` | `/info/swagger` (302 → highest discovered version, v2 when none) + `/info/swagger/:version` (404 for a version not discovered) |
 | `docs/BEHAVIOUR_INVENTORY.md` | Behaviour inventory (thecore ADR 0013), Optional integrations table (ADR 0014) |
 | `docs/adr/` | Architecture decisions |
 | `GLOSSARY.md` | Domain glossary — canonical terms for this codebase |

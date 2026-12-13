@@ -14,7 +14,11 @@ Rails.application.routes.draw do
     end
 
     scope ENV.fetch("RAILS_RELATIVE_URL_ROOT", "/") do
-        get '/info/swagger', to: redirect { |_params, req| "#{req.path}/v2" }
+        # 302, not 301: the target is the highest version the host serves today (v2 when none is
+        # discovered), which changes when a host adds one (UIC-005).
+        get '/info/swagger', format: false, to: redirect(status: 302) { |_params, req|
+            "#{req.path.chomp('/')}/#{ThecoreUiCommons.swagger_api_versions.last || 'v2'}"
+        }
         get '/info/swagger/:version', to: 'info#swagger'
     end
 end
