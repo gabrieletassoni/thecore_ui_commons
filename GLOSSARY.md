@@ -41,7 +41,7 @@ Renders the vendored Swagger UI (`vendor/swagger-ui`, served at `/info/swagger-u
 ### Controllers and helpers
 
 **ApplicationController** (`app/controllers/application_controller.rb`):
-Base controller providing shared before-actions and helpers for all Thecore controllers.
+Empty fallback for a host without its own; `ConcernCommonApplicationController` is included into the host's `ApplicationController` in `to_prepare`: CSRF `:null_session`, the stored location for after sign-in, and access denied (redirect with the message for pages, `403` JSON for XHR/JSON requests).
 
 **InfoController** (`app/controllers/info_controller.rb`):
 Serves the Swagger UI documentation page at the engine's info route.
