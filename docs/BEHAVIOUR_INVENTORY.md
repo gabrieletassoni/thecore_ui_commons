@@ -355,9 +355,9 @@ variables; its `test/omniauth_request_methods_test.rb` states that it relies on 
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-032 | security | confirmed | |
-| UIC-033 | security | confirmed | existing, not id-named: `test/integration/omniauth_csrf_test.rb` |
-| UIC-034 | host contract | confirmed | existing, not id-named: `test/integration/omniauth_csrf_test.rb` |
+| UIC-032 | security | confirmed | `test/integration/omniauth_csrf_test.rb` |
+| UIC-033 | security | confirmed | `test/integration/omniauth_csrf_test.rb` |
+| UIC-034 | host contract | confirmed | `test/integration/omniauth_csrf_test.rb` |
 
 **UIC-032 Only POST starts OAuth.** Given the app booted, then `OmniAuth.config.allowed_request_methods`
 is `[:post]` and `OmniAuth.config.request_validation_phase` is an
