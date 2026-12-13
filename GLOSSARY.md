@@ -29,9 +29,6 @@ Renders one Bootstrap-classed alert div per flash (no close button: the alerts f
 **Kaminari Views** (`views/kaminari/`):
 Bootstrap-compatible pagination partials that override Kaminari's defaults app-wide.
 
-**Drag-Drop Uploader** (`thecore_utils/_drag_drop_uploader.html.erb`):
-A reusable partial for drag-and-drop file uploads.
-
 **Mailer Layout** (`layouts/mailer.html.erb` / `mailer.text.erb`):
 Base HTML and text layouts used by ActionMailer in host apps.
 
