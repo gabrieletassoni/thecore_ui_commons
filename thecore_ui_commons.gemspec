@@ -18,11 +18,13 @@ Gem::Specification.new do |spec|
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = "https://github.com/gabrieletassoni/thecore_ui_commons"
-  spec.metadata["changelog_uri"] = "https://github.com/gabrieletassoni/thecore_ui_commons/blob/master/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "https://github.com/gabrieletassoni/thecore_ui_commons/blob/release/3/CHANGELOG.md"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "vendor/swagger-ui/*", "LICENSE", "Rakefile", "README.md"]
   end
+
+  spec.required_ruby_version = ">= 3.3"
 
   # The Rails line of the ATOM CI line atom-ci/v3 (thecore ADR 0012): the only line this gem is
   # tested on. The upper bound stays because ATOMs commit no Gemfile.lock.
@@ -31,13 +33,8 @@ Gem::Specification.new do |spec|
   # 3.7.1 refuses a locked user on every login channel exactly like a wrong password (host Odoo
   # #6051): this gem no longer signs them out itself, with a message telling that the account exists.
   spec.add_dependency "thecore_auth_commons", "~> 3.7", ">= 3.7.1"
-  # 2.x drops ActiveSupport::Configurable on Rails 8.1 (deprecated, gone in 8.2); 1.x stays
-  # allowed so existing hosts need no update (host Odoo #6090).
-  spec.add_dependency "omniauth-rails_csrf_protection", ">= 1.0", "< 3"
-  spec.add_dependency "haml", "~> 6.0"
-  spec.add_dependency "haml-rails", "~> 2.1"
-  # spec.add_dependency "serviceworker-rails", "~> 0.6"
-  spec.add_dependency "groupdate", "~> 6.0"
-  # spec.add_dependency "apexcharts", "~> 0.2"
-  spec.add_dependency "rails_charts"
+  # 2.x: no ActiveSupport::Configurable (deprecated on Rails 8.1, gone in 8.2); every host resolves it.
+  spec.add_dependency "omniauth-rails_csrf_protection", "~> 2.0"
+  # thecore_ui_commons.js requires its echarts.min.js on every RailsAdmin page (UIC-049).
+  spec.add_dependency "rails_charts", "~> 1.0"
 end

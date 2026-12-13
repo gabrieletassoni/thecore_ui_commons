@@ -14,7 +14,7 @@ rubocop                                                                         
 
 The `Gemfile` holds only `gemspec` and the dev/test gems (pg, minitest 5, minitest-reporters, and the host contract `sprockets-rails` + `sassc-rails`); every runtime dependency, Rails included, is in the gemspec, so a missing one fails the Dummy app as a gemspec bug. `Gemfile.lock` is gitignored, so after a gemspec change verify with `rm Gemfile.lock && bundle install`. With `JUNIT_REPORT_DIR` set, `test/support/junit_report.rb` writes a JUnit XML report (CI).
 
-**omniauth-rails_csrf_protection** (`>= 1.0, < 3`): this gem requires it, so OmniAuth's request phase (`POST /auth/:provider`) checks the Rails CSRF token. 2.x is the one without the `ActiveSupport::Configurable` deprecation on Rails 8.1; `test/integration/omniauth_csrf_test.rb` covers the check and the clean boot.
+**omniauth-rails_csrf_protection** (`~> 2.0`, the release without the `ActiveSupport::Configurable` deprecation on Rails 8.1): this gem requires it, so OmniAuth's request phase (`POST /auth/:provider`) checks the Rails CSRF token; `test/integration/omniauth_csrf_test.rb` covers the check and the clean boot.
 
 **Locked users**: this gem does nothing about them. thecore_auth_commons (`~> 3.7, >= 3.7.1`, a direct dependency for this reason) refuses a locked user on every login channel exactly like a wrong password; `test/integration/locked_user_sign_in_test.rb` checks the sign-in form gives a locked user the wrong-password answer (401, same alert). Up to 3.4.0 a `reject_locked!` before_action signed them out with "Your account is locked." (host Odoo #6259). The test helper builds the test database from the migrations the engines add to `db/migrate` (the dummy has none of its own); the dev `Gemfile` has `sassc-rails` to compile the sign-in layout's SCSS, as the host apps do (a host contract, `docs/BEHAVIOUR_INVENTORY.md`).
 
@@ -24,7 +24,7 @@ Tests run on **PostgreSQL only** (the sole DB target of all Thecore gems and hos
 
 | File | Purpose |
 |---|---|
-| `lib/thecore_ui_commons.rb` | Module entry point; declares `mattr_accessor :swagger_api_versions` |
+| `lib/thecore_ui_commons.rb` | Module entry point; requires the dependencies; Version Discovery (`swagger_api_versions`, `scan_swagger_routes`) and the vendored Swagger UI's version and path |
 | `lib/thecore_ui_commons/engine.rb` | Engine; forgets the memoised Version Discovery on `after_routes_loaded` |
 | `app/controllers/info_controller.rb` | Serves Swagger UI page at `/info/swagger/:version` |
 | `app/views/info/swagger.html.erb` | Swagger UI view; server-rendered version nav via `content_for :version_nav` |

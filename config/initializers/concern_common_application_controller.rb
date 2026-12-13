@@ -1,4 +1,3 @@
-puts "CommonApplicationController Concern from ThecoreUiCommons"
 require 'active_support/concern'
 
 module ConcernCommonApplicationController
