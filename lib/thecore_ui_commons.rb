@@ -1,9 +1,4 @@
 require "thecore_backend_commons"
-require "haml"
-require "haml-rails"
-# require "serviceworker-rails"
-require "groupdate"
-# require "apexcharts"
 require "rails_charts"
 require "omniauth/rails_csrf_protection"
 

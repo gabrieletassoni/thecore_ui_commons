@@ -345,8 +345,8 @@ own concern still does: thecore_ui_rails_admin#46).
 
 ## OmniAuth request-phase CSRF
 
-`require "omniauth/rails_csrf_protection"` (`lib/thecore_ui_commons.rb:14`) and the gemspec dependency
-`omniauth-rails_csrf_protection >= 1.0, < 3` (2.0.1 in every host): OmniAuth's request phase
+`require "omniauth/rails_csrf_protection"` (`lib/thecore_ui_commons.rb`) and the gemspec dependency
+`omniauth-rails_csrf_protection ~> 2.0` (since 3.7.0, [#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18); 2.0.1 in every host): OmniAuth's request phase
 (`POST /users/auth/:provider`) checks the Rails CSRF token and refuses `GET`. The OAuth flow itself is
 thecore_auth_commons' (AUTH OAuth seam).
 
@@ -508,57 +508,53 @@ them all with no caller (`tiered_times` lost its last one with thecore_backend_c
 
 ## Engine wiring and dependencies
 
-What loading the gem does to the host. `lib/thecore_ui_commons.rb:1-16` (requires
-thecore_backend_commons, haml, haml-rails, groupdate, rails_charts, the ECharts helpers,
-omniauth/rails_csrf_protection, the engine); the gemspec; `config/initializers/helper_charts.rb`
-(`Helpers::ChartsHelper`, empty but for commented examples, included into `ActionView` with
-`ActiveSupport.on_load(:action_view)`); `config/initializers/abilities.rb` (`Abilities::ThecoreUiCommons`);
-`config/initializers/add_to_db_migrations.rb`; `config/initializers/application_config.rb:1`
-(`filter_parameters += [:password]`); the `puts` at the top of
-`config/initializers/concern_common_application_controller.rb`. Internal: `engine.rb`, `version.rb`, the
-empty rake file.
+What loading the gem does to the host. `lib/thecore_ui_commons.rb` (requires thecore_backend_commons,
+rails_charts, omniauth/rails_csrf_protection, the engine; Version Discovery); the gemspec;
+`config/initializers/helper_charts.rb` (`Helpers::ChartsHelper`, an empty module included into
+`ActionView` with `ActiveSupport.on_load(:action_view)`); `config/initializers/application_config.rb`
+(`filter_parameters += [:password]`, Sprockets' `export_concurrent`). Internal: `engine.rb` (the
+`after_routes_loaded` hook of UIC-004), `version.rb`, the empty rake file.
 
-Callers outside this gem: `Helpers::ChartsHelper` is reopened by myshop_models 3.9.0
+Callers outside this gem: `Helpers::ChartsHelper` is reopened by myshop_models
 (`config/initializers/charts_helper.rb`, the `charts_high_*` / `charts_medium_*` methods that
-myshop_charts 3.2.0's `rails_admin/main/analytics.html.erb` draws) and thecore_tracker_models 3.1.6
-(`config/initializers/charts_helper.rb`, using rails_charts' `area_chart` / `pie_chart`, which it does
-not declare: it gets rails_charts from this gem); thecore_auth_commons' ability concern merges
-`Abilities::ThecoreUiCommons` (`config/initializers/concern_cancancan.rb:13`); groupdate is used only by
-myshop_charts, which declares it itself; no `.haml` template exists in this gem, the hosts or any gem of
-their bundles other than third-party ones.
+myshop_charts' `rails_admin/main/analytics.html.erb` draws) and thecore_tracker_models
+(`config/initializers/charts_helper.rb`), both using rails_charts' helpers; thecore_tracker_models
+declares rails_charts itself since 3.1.7 (private ticket 7153), myshop_models still gets it from this gem.
+
+Removed in 3.7.0 ([#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18),
+[#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19)): the haml, haml-rails and
+groupdate dependencies (myshop_charts, groupdate's only user, declares it); the empty
+`Abilities::ThecoreUiCommons` (UIC-064; thecore_auth_commons merges whatever `Abilities::*` exist);
+`config/initializers/add_to_db_migrations.rb`, which added a missing `db/migrate` folder to the host's
+migration paths (UIC-066); the `puts` printed at every boot (UIC-067); the commented demo charts of
+`Helpers::ChartsHelper`. Those ids are not reused.
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-063 | host contract | confirmed | |
-| UIC-064 | security | disputed: [#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19) | |
-| UIC-065 | security | confirmed | |
-| UIC-066 | other | disputed: [#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19) | |
-| UIC-067 | other | disputed: [#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19) | |
-| UIC-068 | host contract | disputed: [#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18) | existing, not id-named: `test/gemspec_test.rb` |
+| UIC-063 | host contract | confirmed | `test/engine_wiring_test.rb` |
+| UIC-065 | security | confirmed | `test/engine_wiring_test.rb` |
+| UIC-068 | host contract | confirmed | `test/gemspec_test.rb` |
 
-**UIC-063 The charts helper extension point.** Given the app booted, then
-`ActionView::Base.include?(Helpers::ChartsHelper)` is true and the module defines no method here; a
-method an ATOM adds to `Helpers::ChartsHelper` is callable from every view, together with rails_charts'
-helpers (`area_chart` is defined on `ActionView::Base`).
-
-**UIC-064 No ability from this gem.** *Today*: Given any user, then `Abilities::ThecoreUiCommons.new(user)`
-has 0 rules; it is one of the `Abilities` constants (`[:ThecoreAuthCommons, :ThecoreUiCommons]` in the
-Dummy app) merged by thecore_auth_commons. *Intended* (maintainer, 2026-12-13, [#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19)): drop.
+**UIC-063 The charts helper extension point.** Given the app booted, then `ActionView::Base` includes
+`Helpers::ChartsHelper`, which defines no method here; a method an ATOM adds to `Helpers::ChartsHelper`
+is callable from every view, together with rails_charts' helpers (`area_chart` is defined on
+`ActionView::Base`). Loading the gem adds nothing else: no `Abilities::` constant, no migration path,
+no output at boot.
 
 **UIC-065 Passwords are filtered from logs.** Given the app booted, then
-`Rails.application.config.filter_parameters` includes `:password` (the Dummy app's list is
-`[:password, :passw, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn]`).
+`Rails.application.config.filter_parameters` includes `:password` (`config/initializers/application_config.rb`):
+`password` and `user[password]` are logged as `[FILTERED]`.
 
-**UIC-066 A migration path that does not exist.** *Today*: Given the app booted, then
-`Rails.application.paths["db/migrate"]` includes `<gem>/db/migrate`, which is not a folder. *Intended* (maintainer, 2026-12-13, [#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19)): drop.
-
-**UIC-067 Boot output.** *Today*: Given any boot (tests, runner, console), then standard output gets
-`CommonApplicationController Concern from ThecoreUiCommons`. *Intended* (maintainer, 2026-12-13, [#19](https://github.com/gabrieletassoni/thecore_ui_commons/issues/19)): drop.
-
-**UIC-068 The dependency closure.** *Today*: Given the gemspec, then the runtime dependencies are
+**UIC-068 The dependency closure.** Given the gemspec, then the runtime dependencies are exactly
 `rails >= 8.1, < 8.2`, `thecore_backend_commons ~> 3.0`, `thecore_auth_commons ~> 3.7, >= 3.7.1`,
-`omniauth-rails_csrf_protection >= 1.0, < 3`, `haml ~> 6.0`, `haml-rails ~> 2.1`, `groupdate ~> 6.0`
-and `rails_charts` (any version); the licence is `MIT` with `LICENSE` among the files. *Intended* (maintainer, 2026-12-13, [#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18)): `rails >= 8.1, < 8.2`, `thecore_backend_commons ~> 3.0`, `thecore_auth_commons ~> 3.7, >= 3.7.1`, `omniauth-rails_csrf_protection ~> 2.0`, `rails_charts ~> 1.0` (thecore_tracker_models declares its own, private ticket 7153); no `haml`, `haml-rails`, `groupdate`; `required_ruby_version >= 3.3`, `changelog_uri` on `release/3`; licence `MIT` with `LICENSE`.
+`omniauth-rails_csrf_protection ~> 2.0` and `rails_charts ~> 1.0`; `required_ruby_version` is
+`>= 3.3`, `changelog_uri` points to `release/3`, the licence is `MIT` with `LICENSE` among the files, and
+the vendored Swagger UI (`vendor/swagger-ui/*`) is packaged. Fixed in 3.7.0
+([#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18)): before it, the gem also
+depended on `haml ~> 6.0`, `haml-rails ~> 2.1` and `groupdate ~> 6.0` (none used here), allowed
+`omniauth-rails_csrf_protection` 1.x and any `rails_charts`, and had no Ruby requirement. A host or ATOM
+that uses groupdate declares it itself (myshop_charts does); thecore_tracker_models declares
+rails_charts since 3.1.7.
 
 ## Seeds
 
