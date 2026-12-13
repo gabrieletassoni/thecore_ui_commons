@@ -21,10 +21,10 @@ _Avoid_: chart builder, graph helper
 ### Layouts and partials
 
 **Devise Session Layout** (`layouts/devise/sessions.html.erb`):
-The Devise sign-in page layout. Includes the `_logos` and `_head` partials and loads `devise/sessions.js.erb` + `devise/custom/sessions.scss`.
+The Devise sign-in page layout (`/` and `/users/sign_in`). Includes the `_head`, `_logos` and `_footer` partials and loads `devise/sessions.js` + `devise/sessions.css` (which imports the `devise/custom/sessions.scss` extension point). Its title is `ThecoreHelper#thecore_app_name`: the `main.app_name` setting, else `APP_NAME`, else `Thecore`.
 
 **Shared Flash Partial** (`shared/_flash.html.erb`):
-Renders Bootstrap flash alerts for all alert types. Included by host-app layouts.
+Renders one Bootstrap-classed alert div per flash (no close button: the alerts fade out by CSS).
 
 **Kaminari Views** (`views/kaminari/`):
 Bootstrap-compatible pagination partials that override Kaminari's defaults app-wide.
@@ -67,5 +67,5 @@ _Avoid_: version detection, version enumeration, version scan, client-side probi
 **Active Job Monitor** (`app/assets/javascripts/app/active_job_monitor.js`):
 JavaScript for polling and displaying background job status in the UI.
 
-**i18n for Devise** (`app/assets/javascripts/devise/sessions.js.erb`):
-ERB-templated JS that injects server-side locale values into the Devise sessions page.
+**Sign-in script** (`app/assets/javascripts/devise/sessions.js`):
+An empty extension point the Devise Session Layout links; a host or ATOM earlier on the asset path replaces it.
