@@ -1,62 +1,16 @@
 en:
+  # RailsAdmin navigation labels used by thecore_ui_rails_admin, myapp and the spot ATOMs (UIC-058).
   admin:
-    actions:
-      charts:
-        menu: Analisys
-        title: Charts
-        breadcrumb: Charts
-    links:
-      label: Links        
     settings:
       label: Settings
       advanced: Advanced
       registries: Registries
-      operations: Operations  
-    tools:
-      label: Tools            
-  advanced: Advanced
-  contact: Help us
-  current_user: Current User
-  dashboard: Dashboard
-  devise:
-    omniauth:
-      labels:
-        entra_id: 
-          html: Sign in with Microsoft <i class="fa-brands fa-microsoft"></i>
-        google_oauth2: 
-          html: Sign in with Google <i class="fa-brands fa-google"></i>
-    sessions:
-      new:
-        login: Login
-        password: Password  
-  dont_leve_or_drag_here: Uploading, please don't leave this page or Drag & Drop other files.
-  errors:
-    messages:
-      invalid: Invalid characters
+      operations: Operations
+  # Importer keys: thecore-example-items-importer defines its own, `loading` is used by several spot ATOMs
+  # (UIC-062).
   file_upload: Upload description, please add a translation for the element called file_upload in your translation file.
   file_upload_subtitle: Additional description, please add a translation for file_upload_subtitle to your translation file.
-  hello: Hello World  
   import_success: Import Successful!
   loading: Loading
-  main_records: Registries  
-  manage: Manage
   please_drag_and_drop_here: Drag and Drop here the files to import
   run_import: Force import
-  sign_out: Sign Out 
-  tiered_times:
-    dd:
-      zero: "0 Days"
-      one: "%{count} Day"
-      other: "%{count} Days"
-    hh:
-      zero: "0 Hours"
-      one: "%{count} Hour"
-      other: "%{count} Hours"
-    mm:
-      zero: "0 Minutes"
-      one: "%{count} Minute"
-      other: "%{count} Minutes"
-    ss:
-      zero: "0 Seconds"
-      one: "%{count} Second"
-      other: "%{count} Seconds"
