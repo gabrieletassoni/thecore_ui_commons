@@ -2,7 +2,7 @@
 
 ## What this is
 
-A Rails engine gem (v3.6.0, Rails 8.1 only: `rails >= 8.1, < 8.2` in the gemspec) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, the charts helper extension point, and the Swagger UI page.
+A Rails engine gem (v3.7.0, Rails 8.1 only: `rails >= 8.1, < 8.2` in the gemspec) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, the charts helper extension point, and the Swagger UI page.
 
 ## Running tests
 

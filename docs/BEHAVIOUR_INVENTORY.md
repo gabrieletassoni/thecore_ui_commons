@@ -1,8 +1,11 @@
 # Behaviour inventory: thecore_ui_commons
 
-- **ATOM**: thecore_ui_commons, release line 3 (3.6.0)
+- **ATOM**: thecore_ui_commons, release line 3 (3.7.0)
 - **Last full audit**: 2026-12-13 (every seam confirmed by the maintainer)
 - **Seams**: [Swagger version discovery and Swagger UI page](#swagger-version-discovery-and-swagger-ui-page) · [Sign-in routes and layout](#sign-in-routes-and-layout) · [Common ApplicationController](#common-applicationcontroller) · [OmniAuth request-phase CSRF](#omniauth-request-phase-csrf) · [File upload to the importer folder](#file-upload-to-the-importer-folder) · [ECharts helpers](#echarts-helpers) · [Assets and shared views](#assets-and-shared-views) · [Translations](#translations) · [Engine wiring and dependencies](#engine-wiring-and-dependencies) · [Seeds](#seeds)
+
+Phase B of the ATOM test standard (thecore#43, 2026-12-13): every seam confirmed; the disputed entries
+were fixed or dropped in 3.7.0 (#10-#23) and every confirmed entry has an id-named test (#24-#29).
 
 The functional description of this ATOM and its test backlog (thecore ADR 0013). Entries are
 drafted and confirmed seam by seam with the `behaviour-inventory` skill (thecore-skills plugin);
@@ -15,11 +18,11 @@ ApplicationController](#common-applicationcontroller) (it lives in the engine's
 shared views](#assets-and-shared-views), [Translations](#translations) and [Engine wiring and
 dependencies](#engine-wiring-and-dependencies) (the boot-time initializers and the gemspec). Every
 shipped file belongs to one seam: `lib/thecore_ui_commons/version.rb`, `lib/thecore_ui_commons/engine.rb`
-(an empty, non-isolated engine), the empty rake file `lib/tasks/thecore_ui_commons_tasks.rake` (no
-task) and `app/views/.keep` are internal to Engine wiring. This gem vendors one third-party package:
-ECharts comes from rails_charts' assets; the one exception is Swagger UI, vendored in `vendor/swagger-ui` (UIC-006).
+(a non-isolated engine whose only initializer is UIC-004's routes hook), the empty rake file `lib/tasks/thecore_ui_commons_tasks.rake` (no
+task) and `app/views/.keep` are internal to Engine wiring. ECharts comes from rails_charts' assets;
+the one third-party package vendored here is Swagger UI (`vendor/swagger-ui`, UIC-006).
 
-Values below come from probes in the Dummy app on PostgreSQL on 2026-12-13 (a scratch test, deleted
+Values below come from probes in the Dummy app on PostgreSQL on 2026-12-13 (the draft, against 3.6.0) (a scratch test, deleted
 afterwards; output kept outside the repo), with the bundle CI resolves after `bundle update`
 (rails 8.1.4.1, thecore_auth_commons 3.17.0, thecore_backend_commons 3.19.0, thecore_settings 3.7.2,
 devise 5.0.4, omniauth 2.4.2, omniauth-rails_csrf_protection 2.0.1, rails_charts 1.0.0,
@@ -49,7 +52,7 @@ ApplicationController](#common-applicationcontroller) applies (its stored locati
 Callers outside this gem: model_driven_api draws `api/v3/info/swagger` and `api/v2/info/swagger`
 (`config/routes.rb:24,73`), so the live discovery in MyApp ACME answers `["v2", "v3"]`; people and
 frontend developers open `/info/swagger` in every host. No code outside this gem calls
-`swagger_api_versions` or `scan_swagger_routes`. ADR 0002 (startup scan in `after_initialize`) and
+`swagger_api_versions` or `scan_swagger_routes`. ADR 0002 (route introspection, amended 2026-12-13 for the memoised scan) and
 ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced by a scan per call in
 `00865f1` (2026-06-09); the maintainer chose a memoised lazy scan ([#10](https://github.com/gabrieletassoni/thecore_ui_commons/issues/10)).
 
@@ -586,6 +589,5 @@ dependency closure (via thecore_backend_commons). `Users::SessionsController`
 and `Users::OmniauthCallbacksController` (routes), `CanCan::*`, Devise and Kaminari (required by
 thecore_auth_commons) are in the closure too. The Dummy
 app's Gemfile adds only `pg`, `minitest`, `minitest-reporters` and the asset host contract
-(`sprockets-rails`, `sassc-rails`): no shipped Ruby code needs a gem missing from the gemspec. Declared
-but unused by this gem's code: `haml`, `haml-rails`, `groupdate` (dropped by [#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18)). The
+(`sprockets-rails`, `sassc-rails`): no shipped Ruby code needs a gem missing from the gemspec. `haml`, `haml-rails` and `groupdate`, declared but unused here, were dropped in 3.7.0 ([#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18)). The
 ECharts helpers moved to mysensor, their only consumer (ADR 0014 kind A in spirit, #21).

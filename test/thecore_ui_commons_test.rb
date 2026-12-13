@@ -15,26 +15,39 @@ class ThecoreUiCommonsTest < ActiveSupport::TestCase
   end
 
   test "UIC-001 version discovery reads the host's routes" do
-    found = ThecoreUiCommons.scan_swagger_routes(routes(
-      "/api/v2/info/swagger(.:format)", "/api/v3/info/swagger(.:format)", "/api/v2/users(.:format)", "/info/swagger/v2(.:format)"
-    ))
+    paths = %w[
+      /api/v2/info/swagger(.:format)
+      /api/v3/info/swagger(.:format)
+      /api/v2/users(.:format)
+      /info/swagger/v2(.:format)
+    ]
+    found = ThecoreUiCommons.scan_swagger_routes(routes(*paths))
 
     assert_equal %w[v2 v3], found
   end
 
   test "UIC-002 versions sort by number" do
-    found = ThecoreUiCommons.scan_swagger_routes(routes(
-      "/api/v10/info/swagger(.:format)", "/api/v2/info/swagger(.:format)", "/api/v9/info/swagger(.:format)"
-    ))
+    paths = %w[
+      /api/v10/info/swagger(.:format)
+      /api/v2/info/swagger(.:format)
+      /api/v9/info/swagger(.:format)
+    ]
+    found = ThecoreUiCommons.scan_swagger_routes(routes(*paths))
 
     assert_equal %w[v2 v9 v10], found
   end
 
   test "UIC-003 only paths ending in /api/vN/info/swagger count, one entry per version number" do
-    found = ThecoreUiCommons.scan_swagger_routes(routes(
-      "/api/v2/info/swagger(.:format)", "/api/v2/info/swagger.json", "/x/api/v1/info/swagger_other",
-      "/api/vx/info/swagger", "/api/v1/info/swagger", "/api/v01/info/swagger", "/backend/api/v3/info/swagger"
-    ))
+    paths = %w[
+      /api/v2/info/swagger(.:format)
+      /api/v2/info/swagger.json
+      /x/api/v1/info/swagger_other
+      /api/vx/info/swagger
+      /api/v1/info/swagger
+      /api/v01/info/swagger
+      /backend/api/v3/info/swagger
+    ]
+    found = ThecoreUiCommons.scan_swagger_routes(routes(*paths))
 
     assert_equal %w[v1 v2 v3], found
   end
@@ -45,7 +58,10 @@ class ThecoreUiCommonsTest < ActiveSupport::TestCase
 
   test "UIC-004 the scan runs once and is memoised until the routes are loaded again" do
     calls = 0
-    counting = ->(r) { calls += 1; [] }
+    counting = lambda { |_r|
+      calls += 1
+      []
+    }
     ThecoreUiCommons.stub(:scan_swagger_routes, counting) do
       ThecoreUiCommons.reset_swagger_api_versions!
       3.times { ThecoreUiCommons.swagger_api_versions }
