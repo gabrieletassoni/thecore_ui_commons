@@ -144,13 +144,13 @@ banner.
 
 The browser sign-in page every host shows at `/`. `config/routes.rb:1-14` (`devise_for :users` with
 `sessions: "users/sessions"` and, when `ThecoreAuthCommons.oauth_vars?` at boot,
-`omniauth_callbacks: "users/omniauth_callbacks"`, plus `root to: "devise/sessions#new"`, all inside
+`omniauth_callbacks: "users/omniauth_callbacks"`, plus `root to: "users/sessions#new"`, all inside
 `scope ENV.fetch("RAILS_RELATIVE_URL_ROOT", "/")`); the layout `app/views/layouts/devise/sessions.html.erb`
 (picked by Rails' layout lookup for every `Devise::SessionsController` subclass) with the partials
 `layouts/_head`, `layouts/_logos`, `layouts/_footer`, `shared/_flash`; `ThecoreHelper#bootstrap_class_for`
 (`app/helpers/thecore_helper.rb:2-4`); the assets `devise/sessions.css` (`app/assets/stylesheets/devise/sessions.scss`
 with `thecore_ui_commons/variables`, `thecore_ui_commons/alerts` and the empty extension point
-`devise/custom/sessions.scss`) and `devise/sessions.js`. The form itself comes from the host (devise-i18n's
+`devise/custom/sessions.scss`) and `devise/sessions.js` (an empty extension point); `ThecoreHelper#thecore_app_name` (the title). The form itself comes from the host (devise-i18n's
 `devise/sessions/new`, bundled by every host). Sign-in, LDAP, locked users and OAuth are thecore_auth_commons'
 (`Users::SessionsController`, `Users::OmniauthCallbacksController`, its inventory AUTH-*).
 
@@ -165,32 +165,34 @@ gem's partials in the hosts that bundle it (all ten); the frontends' and users' 
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-011 | host contract | disputed: [#13](https://github.com/gabrieletassoni/thecore_ui_commons/issues/13) | |
-| UIC-012 | host contract | confirmed | |
-| UIC-013 | host contract | confirmed | |
-| UIC-014 | other | disputed: [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14) | |
-| UIC-015 | other | confirmed | |
-| UIC-016 | security | disputed: [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14) | |
-| UIC-017 | other | confirmed | |
-| UIC-018 | security | confirmed | existing, not id-named: `test/integration/locked_user_sign_in_test.rb` |
-| UIC-019 | host contract | confirmed | |
-| UIC-020 | other | disputed: [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14) | |
-| UIC-021 | host contract | confirmed | |
-| UIC-022 | host contract | confirmed | |
-| UIC-023 | other | disputed: [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14) | |
+| UIC-011 | host contract | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-012 | host contract | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-013 | host contract | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-014 | other | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-015 | other | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-016 | security | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-017 | other | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-018 | security | confirmed | `test/integration/locked_user_sign_in_test.rb` |
+| UIC-019 | host contract | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-020 | other | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-021 | host contract | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-022 | host contract | confirmed | `test/integration/sign_in_page_test.rb` |
+| UIC-023 | other | confirmed | `test/integration/sign_in_page_test.rb` |
 
-**UIC-011 The sign-in routes.** *Today*: Given the Dummy app (no OAuth variables), when its routes are listed,
-then `GET /users/sign_in` → `users/sessions#new`, `POST /users/sign_in` → `users/sessions#create`,
-`DELETE /users/sign_out` → `users/sessions#destroy` and `GET /` → `devise/sessions#new`; no password,
-registration or unlock routes (the `User` Devise modules are thecore_auth_commons'). All are inside
-the `RAILS_RELATIVE_URL_ROOT` scope read at boot (read only). *Intended* (maintainer, 2026-12-13, [#13](https://github.com/gabrieletassoni/thecore_ui_commons/issues/13)): `GET /` → `users/sessions#new`, the same controller as `/users/sign_in`.
+**UIC-011 The sign-in routes.** Given the Dummy app (no OAuth variables), when its routes are
+recognised, then `GET /users/sign_in` → `users/sessions#new`, `POST /users/sign_in` →
+`users/sessions#create`, `DELETE /users/sign_out` → `users/sessions#destroy` and `GET /` →
+`users/sessions#new`; no password, registration or unlock routes (the `User` Devise modules are
+thecore_auth_commons'). All are inside the `RAILS_RELATIVE_URL_ROOT` scope read at boot (read only).
+Fixed in 3.7.0 ([#13](https://github.com/gabrieletassoni/thecore_ui_commons/issues/13)): before it,
+`GET /` went to Devise's own `devise/sessions#new`.
 
 **UIC-012 OAuth callbacks go to thecore_auth_commons.** Given `ThecoreAuthCommons.oauth_vars?` true
-at boot (`ENTRA_CLIENT_ID` + `ENTRA_CLIENT_SECRET` + `ENTRA_TENANT_ID`, or `GOOGLE_CLIENT_ID` +
-`GOOGLE_CLIENT_SECRET`), then `devise_for` routes the OmniAuth callbacks to
-`users/omniauth_callbacks`; otherwise no callback controller is named. Read only: the providers are
-fixed when `User` loads, so setting the variables after boot and reloading the routes draws no
-`/users/auth/*` route (probed).
+when the routes are drawn (`ENTRA_CLIENT_ID` + `ENTRA_CLIENT_SECRET` + `ENTRA_TENANT_ID`, or
+`GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`), then `devise_for` routes the OmniAuth callbacks to
+`users/omniauth_callbacks`; otherwise no callback controller of ours is named and no
+`/users/auth/*/callback` route exists. The providers themselves are fixed when `User` loads, so setting
+the variables after boot and reloading the routes draws no `/users/auth/*` route (probed).
 
 **UIC-013 The sign-in layout.** Given no session, when `GET /` or `GET /users/sign_in`, then `200` in
 the `devise/sessions` layout: `<html lang="en">` (the current locale), the `_head` partial (charset,
@@ -200,18 +202,21 @@ viewport, title, SVG icon `app_logo.svg`, `turbo-cache-control` `no-cache`, `the
 `logo.svg` (in the body), the flashes (UIC-016), `div.logos` with `_logos`, the host's form inside
 `div.login-methods`, `_footer`, and `div#appversion` (UIC-015).
 
-**UIC-014 The page title.** *Today*: Given the setting `main.app_name` = `SetApp`, then `<title>SetApp</title>`;
-given no such setting (also with `APP_NAME=EnvApp`), then `<title></title>`
-(`Settings.app_name` is `""`); `Thecore` only when reading the setting raises (read only). *Intended* (maintainer, 2026-12-13, [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): the title is the setting `main.app_name`, else `ENV["APP_NAME"]`, else `Thecore` (an unreadable setting counts as missing), the chain of UIRA-039.
+**UIC-014 The page title.** Given the setting `main.app_name` = `SetApp` (and `APP_NAME=EnvApp`), then
+`<title>SetApp</title>`; with no such setting, `<title>EnvApp</title>`; with neither, `Thecore`. A
+setting that cannot be read counts as missing. The chain is `ThecoreHelper#thecore_app_name`, the same
+as RailsAdmin's name (UIRA-039). Fixed in 3.7.0
+([#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): before it, the title was the
+setting or blank, `APP_NAME` ignored, `Thecore` only when reading the setting raised.
 
 **UIC-015 The app version on the page.** Given a file `version` at the host's root containing
 `3.9.9\n`, then `<div id="appversion">3.9.9\n</div>`; without the file the div is empty.
 
-**UIC-016 Flash messages.** *Today*: Given a flash `alert` `<i>x</i>`, when `shared/_flash` renders, then
-`<div class="alert alert-danger alert-dismissible">&lt;i&gt;x&lt;/i&gt;<button type="button"
-class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>` (escaped), one div per
-flash. A wrong password on the form answers `401` with `Invalid credentials or password.` in such an
-`alert-danger` div. *Intended* (maintainer, 2026-12-13, [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): no close button: one `div.alert` per flash with the escaped message only.
+**UIC-016 Flash messages.** Given a flash, when `shared/_flash` renders, then one
+`<div class="alert <class> alert-dismissible">` per flash holding the escaped message only (no close
+button). A wrong password on the form answers `401` with `Invalid credentials or password.` in such an
+`alert-danger` div. Fixed in 3.7.0 ([#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)):
+before it, each alert carried a Bootstrap close button that did nothing (no Bootstrap JS on the page).
 
 **UIC-017 Flash type to CSS class.** Given `bootstrap_class_for` (a helper available in every view),
 then `success` → `alert-success`, `error` → `alert-error`, `alert` → `alert-danger`, `notice` →
@@ -225,20 +230,22 @@ this gem signed them out itself up to 3.4.0).
 
 **UIC-019 A signed-in user is sent away from the sign-in page.** Given a signed-in user, when `GET /`
 or `GET /users/sign_in`, then `302` to `after_sign_in_path_for` with the alert
-`You are already signed in.`; in the Dummy app (no override) that is `http://www.example.com/`, a loop.
-In every host thecore_ui_rails_admin's override (UIRA-038) answers the stored page or a RailsAdmin
-root action.
+`You are already signed in.`. `after_sign_in_path_for` is a host contract (maintainer, 2026-12-13): in
+every host thecore_ui_rails_admin's override (UIRA-038) answers the stored page or a RailsAdmin root
+action; the Dummy app stubs it with `/landing` (ADR 0014 kind C). Without an override Devise answers
+`/`, the sign-in page itself, a redirect loop: this gem defines no default.
 
-**UIC-020 The mobile web-app meta tag.** *Today*: Given the sign-in page, then the `_head` partial writes
-`<meta name="mobile-web-app-capable` followed by 2,917 characters of spaces up to the closing quote,
-`content="yes">`. *Intended* (maintainer, 2026-12-13, [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): `<meta name="mobile-web-app-capable" content="yes">`.
+**UIC-020 The mobile web-app meta tag.** Given the sign-in page, then the `_head` partial writes
+`<meta name="mobile-web-app-capable" content="yes">`. Fixed in 3.7.0
+([#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): before it, the name carried
+2,917 trailing spaces, so browsers never recognised it.
 
 **UIC-021 The sign-in stylesheet and its extension point.** Given the host's asset pipeline, when
 `devise/sessions.css` compiles, then it holds the variables (UIC-050), the alert placement (UIC-051),
 this gem's sign-in rules (gradient body, centred `.contained` box 30vw, `#footer`, `#appversion` at the
 top right, `input[name=commit]` button) and, last, `@import '/devise/custom/sessions'`, which takes the
 first `devise/custom/sessions.scss` on the asset path: thecore_ui_rails_admin's in MyApp ACME, this
-gem's empty file in the Dummy app (3,359 bytes compiled there).
+gem's empty file in the Dummy app.
 
 **UIC-022 Logos and footer are overridable partials.** Given no override, then `_logos` renders
 `img#main-menu-app-logo.main-menu-app-logo` with `app_logo.svg` and an empty `h1#main-menu-app-header`
@@ -247,8 +254,10 @@ and `h2#main-menu-app-description`, and `_footer` renders `Made by` + a link to
 the model_driven_api repository). A host or ATOM with `app/views/layouts/_logos.html.erb` or
 `_footer.html.erb` replaces them (thecore-example-overrides does).
 
-**UIC-023 The sign-in script.** *Today*: Given `devise/sessions.js`, then its whole content is
-`console.log("I'm in login form");`. *Intended* (maintainer, 2026-12-13, [#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): `devise/sessions.js` stays linked as an empty extension point: no console output.
+**UIC-023 The sign-in script.** Given `devise/sessions.js`, then it holds only a comment: an empty
+extension point the layout still links, with no console output. Fixed in 3.7.0
+([#14](https://github.com/gabrieletassoni/thecore_ui_commons/issues/14)): before it, it logged
+`I'm in login form` in every visitor's console.
 
 ## Common ApplicationController
 
@@ -710,7 +719,7 @@ of 2026-12-13.
 
 Not integrations: the Swagger version discovery reads the host's routes (`api/vN/info/swagger`, drawn
 by model_driven_api when the host loads it, ADR 0003) and names no constant of it: with no such
-route the list is empty. Swagger UI is vendored JS and CSS (no Ruby constant, UIC-006). `Settings.app_name rescue "Thecore"` in `layouts/_head.html.erb` and
+route the list is empty. Swagger UI is vendored JS and CSS (no Ruby constant, UIC-006). `ThecoreSettings::Setting` in `ThecoreHelper#thecore_app_name` (UIC-014) and
 `Settings.ns(:importer)` in `ThecoreUiCommons.save_files` are thecore_settings, inside the
 dependency closure (via thecore_backend_commons). `Thecore::Seed` (seeds), `Users::SessionsController`
 and `Users::OmniauthCallbacksController` (routes), `CanCan::*`, Devise and Kaminari (required by

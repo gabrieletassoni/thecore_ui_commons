@@ -14,14 +14,14 @@ class LockedUserSignInTest < ActionDispatch::IntegrationTest
     @user = User.create!(email: "worker@example.com", password: PASSWORD, password_confirmation: PASSWORD)
   end
 
-  test "a wrong password is refused with 401 and the generic alert" do
+  test "UIC-018 a wrong password is refused with 401 and the generic alert" do
     sign_in_with "Wrong-Pass-123!"
 
     assert_response :unauthorized
     assert_equal WRONG_PASSWORD_ALERT, flash[:alert]
   end
 
-  test "a locked user with the right password gets the wrong-password answer" do
+  test "UIC-018 a locked user with the right password gets the wrong-password answer" do
     @user.update!(locked: true)
 
     sign_in_with PASSWORD
