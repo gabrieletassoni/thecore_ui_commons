@@ -263,10 +263,13 @@ extension point the layout still links, with no console output. Fixed in 3.7.0
 
 What every controller inheriting the host's `ApplicationController` gets.
 `ConcernCommonApplicationController` (`config/initializers/concern_common_application_controller.rb`),
-included by `config/initializers/after_initialize.rb` (once, in `config.after_initialize`): CSRF
+included by `config/initializers/after_initialize.rb` (in `config.to_prepare`): CSRF
 `protect_from_forgery with: :null_session, prepend: true` (GitHub #7, `config/brakeman.ignore`),
-`rescue_from CanCan::AccessDenied`, and `store_user_location!` / `storable_location?`. The engine's own
-`app/controllers/application_controller.rb` (the fallback when a host has none) adds `setup_white_label`.
+`rescue_from CanCan::AccessDenied`, and the private `store_user_location!` / `storable_location?`. The
+engine's own `app/controllers/application_controller.rb` is an empty fallback for a host without one.
+`setup_white_label` (UIC-030, a white-label view path dead in every release/3 host) was deleted in
+3.7.0 ([#17](https://github.com/gabrieletassoni/thecore_ui_commons/issues/17)); its id is not reused.
+The Dummy app's `ProbesController` (`/denied`, `/landing`, `/page`, `/store`) drives the tests.
 Who inherits it: Devise's controllers (`Devise.parent_controller` is `"ApplicationController"`, so
 thecore_auth_commons' `Users::SessionsController` and `Users::OmniauthCallbacksController`),
 `InfoController`, and any host controller; none of the ten host clones, MyTask IMAS or the ATOM
@@ -282,20 +285,20 @@ thecore_ui_rails_admin's `after_sign_in_path_for` reads the stored location
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-024 | host contract | confirmed | |
-| UIC-025 | security | confirmed | existing, not id-named: `test/integration/forgery_null_session_test.rb` |
-| UIC-026 | security | disputed: [#15](https://github.com/gabrieletassoni/thecore_ui_commons/issues/15) | |
-| UIC-027 | security | disputed: [#15](https://github.com/gabrieletassoni/thecore_ui_commons/issues/15) | |
-| UIC-028 | security | confirmed | |
-| UIC-029 | security | disputed: [#16](https://github.com/gabrieletassoni/thecore_ui_commons/issues/16) | |
-| UIC-030 | host contract | disputed: [#17](https://github.com/gabrieletassoni/thecore_ui_commons/issues/17) | |
-| UIC-031 | other | disputed: [#16](https://github.com/gabrieletassoni/thecore_ui_commons/issues/16) | |
+| UIC-024 | host contract | confirmed | `test/integration/common_application_controller_test.rb` |
+| UIC-025 | security | confirmed | `test/integration/forgery_null_session_test.rb` |
+| UIC-026 | security | confirmed | `test/integration/common_application_controller_test.rb` |
+| UIC-027 | security | confirmed | `test/integration/common_application_controller_test.rb` |
+| UIC-028 | security | confirmed | `test/integration/common_application_controller_test.rb` |
+| UIC-029 | security | confirmed | `test/integration/common_application_controller_test.rb` |
+| UIC-031 | other | confirmed | `test/integration/common_application_controller_test.rb` |
 
 **UIC-024 The concern is included in the host's ApplicationController.** Given a host with its own
-`ApplicationController < ActionController::Base` (the Dummy app's, MyTask IMAS'), when the app finishes
-initializing, then `ApplicationController.include?(ConcernCommonApplicationController)` is true, and so
-for Devise's controllers (`Devise::SessionsController` included). A host without its own gets the
-engine's `app/controllers/application_controller.rb` (read only).
+`ApplicationController < ActionController::Base` (the Dummy app's, MyTask IMAS'), when the app is
+prepared (`config.to_prepare`, at boot and after every reload), then `ApplicationController` includes
+`ConcernCommonApplicationController`, and so do Devise's controllers (`Devise::SessionsController`
+included) and `InfoController`. A host without its own gets the engine's empty
+`app/controllers/application_controller.rb` (read only).
 
 **UIC-025 CSRF: a tokenless request runs on a throwaway session.** Given forgery protection on and a
 user `worker@example.com`, when `POST /users/sign_in` with valid credentials and no or a wrong
@@ -304,36 +307,41 @@ is set, and the next `GET /users/sign_in` renders the form (`200`: nobody signed
 `DELETE /users/sign_out` without token leaves the session signed in; with the form's token the user is
 signed in. The strategy is `NullSession` in the Dummy app and in MyTask IMAS.
 
-**UIC-026 A denied action redirects to the sign-in page.** *Today*: Given an anonymous request to an action
-that raises `CanCan::AccessDenied, "Nope"`, then `302` to `main_app.root_url`
+**UIC-026 A denied action: redirect for pages, 403 for the rest.** Given an anonymous request to an
+action that raises `CanCan::AccessDenied, "Nope"`, then `302` to `main_app.root_url`
 (`http://www.example.com/`) with flash `alert` `Nope`, shown on the sign-in page in an `alert-danger`
-div; with no message, `You are not authorized to access this page.`; XHR, `.json` and
-`Accept: application/json` requests get the same `302`. *Intended* (maintainer, 2026-12-13, [#15](https://github.com/gabrieletassoni/thecore_ui_commons/issues/15)): a navigational request (HTML, not XHR) keeps the `302` with the alert; an XHR or a non-navigational format (`.json`, `Accept: application/json`) gets `403` with `{"error": <message>}`.
+div; with no message, `You are not authorized to access this page.`. An XHR, a `.json` request or
+`Accept: application/json` gets `403` with `{"error": "Nope"}`. Fixed in 3.7.0
+([#15](https://github.com/gabrieletassoni/thecore_ui_commons/issues/15)): before it, every request got
+the `302`.
 
-**UIC-027 A denied signed-in user loops.** *Today*: Given a signed-in user, when `GET /denied` raises
-`AccessDenied`, then `302` to `/` with `Nope`; following it, `302` to `http://www.example.com/denied`
-(the stored location) with the alert replaced by `You are already signed in.`, and so on. *Intended* (maintainer, 2026-12-13, [#15](https://github.com/gabrieletassoni/thecore_ui_commons/issues/15)): on `AccessDenied` the stored location of the denied page is forgotten and a signed-in user is redirected back (same-host Referer) or to `after_sign_in_path_for`, keeping the denial message (as RailsAdmin does, UIRA-036); an anonymous user goes to the sign-in page as in UIC-026.
+**UIC-027 A denied signed-in user goes back.** Given a signed-in user, when `GET /denied` raises
+`AccessDenied, "Nope"`, then the stored location is forgotten (`session["user_return_to"]` is `nil`)
+and the answer is `302` to `after_sign_in_path_for` (`/landing` in the Dummy app) with the alert
+`Nope`; with a same-host `Referer` (`http://www.example.com/page`) it goes back there; another host's
+Referer (`https://evil.example/x`) is ignored. Fixed in 3.7.0
+([#15](https://github.com/gabrieletassoni/thecore_ui_commons/issues/15)): before it, the user was sent
+to `/`, which sent them back to the stored denied page with `You are already signed in.`, in a loop.
 
 **UIC-028 The page asked for is remembered for after sign-in.** Given a `GET` HTML request to a
 non-Devise controller (`/info/swagger/v2?a=1`), then `session["user_return_to"]` becomes
 `/info/swagger/v2?a=1`; an XHR `GET`, a non-`GET`, a request a Devise controller handles
-(`/users/sign_in`) or a JSON request (`.json` or `Accept: application/json`, which `InfoController`
-answers `406`) stores nothing. Devise keeps only the path and query: a location `//evil.example/x?y=1`
-is stored as `/x?y=1`, `https://evil.example/x` as `/x` (no open redirect).
+(`/users/sign_in`) or a JSON request (`.json` or `Accept: application/json`) stores nothing. Devise
+keeps only the path and query: a location `//evil.example/x?y=1` is stored as `/x?y=1`,
+`https://evil.example/x` as `/x` (no open redirect).
 
-**UIC-029 The concern's helpers are public methods.** *Today*: Given `InfoController`, then its
-`action_methods` are `["storable_location?", "store_user_location!", "swagger"]` (in MyTask IMAS also
-`after_sign_in_path_for`); only `swagger` is routed. *Intended* (maintainer, 2026-12-13, [#16](https://github.com/gabrieletassoni/thecore_ui_commons/issues/16)): both helpers are private: `InfoController.action_methods` is `["swagger"]` (thecore_ui_rails_admin#45 asks the same for `after_sign_in_path_for`).
+**UIC-029 The concern's helpers are not actions.** Given `InfoController`, then its `action_methods` are
+`["swagger"]`: `storable_location?`, `store_user_location!` and the access-denied handler are private.
+Fixed in 3.7.0 ([#16](https://github.com/gabrieletassoni/thecore_ui_commons/issues/16)): before it, the
+two helpers were public action methods of every inheriting controller (thecore_ui_rails_admin's
+`after_sign_in_path_for` still is: thecore_ui_rails_admin#45).
 
-**UIC-030 White-label views (engine fallback only).** *Today*: Given a host with no `ApplicationController` of
-its own and both `COMPOSE_PROJECT_NAME` and `BASE_DOMAIN` set, then each request prepends the view path
-`vendor/custombuilds/<COMPOSE_PROJECT_NAME>.<BASE_DOMAIN>/deltas/app/views` (relative to the process
-directory) (read only). Given a host with its own `ApplicationController` (all ten clones and MyTask
-IMAS), then `ApplicationController.method_defined?(:setup_white_label)` is false: nothing is prepended. *Intended* (maintainer, 2026-12-13, [#17](https://github.com/gabrieletassoni/thecore_ui_commons/issues/17)): drop `setup_white_label`; the engine's `ApplicationController` stays as an empty fallback.
-
-**UIC-031 The include survives no reload.** *Today*: Given development with reloading, when
-`ApplicationController` is reloaded, then it no longer includes the concern (included only in
-`after_initialize`) (read only). *Intended* (maintainer, 2026-12-13, [#16](https://github.com/gabrieletassoni/thecore_ui_commons/issues/16)): the concern is included in `config.to_prepare`, at boot and after every reload (thecore_ui_rails_admin#46 asks the same there).
+**UIC-031 The include survives a reload.** Given development with reloading, when
+`Rails.application.reloader.reload!`, then `ApplicationController` includes the concern again (it is
+included in `config.to_prepare`). Fixed in 3.7.0
+([#16](https://github.com/gabrieletassoni/thecore_ui_commons/issues/16)): before it, the include ran
+once in `after_initialize`, so a reload dropped it until the server restarted (thecore_ui_rails_admin's
+own concern still does: thecore_ui_rails_admin#46).
 
 ## OmniAuth request-phase CSRF
 
@@ -709,8 +717,7 @@ of 2026-12-13.
 | --- | --- | --- | --- |
 | `config/initializers/assets.rb` `Rails.application.config.assets` (unguarded: Sprockets, not a dependency) and the sign-in layout's SCSS (`app/assets/stylesheets/devise`) | Assets and shared views, Sign-in routes and layout | C | host contract: the host's asset pipeline (Sprockets + sassc-rails, which the hosts run for RailsAdmin); the Dummy app gets them from the Gemfile's dev/test gems `sprockets-rails` and `sassc-rails` and `test/dummy/app/assets/config/manifest.js` |
 | `config/initializers/application_config.rb:5` `Rails.application.config.assets.configure` (unguarded) | Assets and shared views | C | the same host contract as the row above (UIC-048); thecore_backend_commons guards its own with `respond_to?(:assets)` (BC-070), this gem needs no guard because its sign-in layout needs Sprockets anyway |
-| `config/initializers/after_initialize.rb` `ApplicationController` (unguarded) | Common ApplicationController | C | host contract: the host's `ApplicationController` (this engine's `app/controllers/application_controller.rb` when the host has none), into which `ConcernCommonApplicationController` is included (UIC-024); the Dummy app's `test/dummy/app/controllers/application_controller.rb` |
-| `app/controllers/application_controller.rb:6` `ENV["COMPOSE_PROJECT_NAME"]` / `ENV["BASE_DOMAIN"]` and the folder `vendor/custombuilds/<…>/deltas/app/views` | Common ApplicationController | D | dead in every release/3 host (shadowed by the host's own controller, no deltas folder): dropped with UIC-030 ([#17](https://github.com/gabrieletassoni/thecore_ui_commons/issues/17)) |
+| `config/initializers/after_initialize.rb` `ApplicationController` (unguarded) | Common ApplicationController | C | host contract: the host's `ApplicationController` (this engine's `app/controllers/application_controller.rb` when the host has none), into which `ConcernCommonApplicationController` is included (UIC-024); the Dummy app's `test/dummy/app/controllers/application_controller.rb`, with an `after_sign_in_path_for` stub (UIC-019, UIC-027) |
 | `app/views/layouts/devise/sessions.html.erb:27` `Rails.root.join("version").existence` | Sign-in routes and layout | C | host contract: the host's `version` file; present and absent cases are UIC-015 |
 | `app/assets/stylesheets/devise/sessions.scss:205` `@import '/devise/custom/sessions'` (an empty default here) | Sign-in routes and layout | B | extension point with a default: thecore_ui_rails_admin's `devise/custom/sessions.scss` wins on the asset path (UIC-021, probed in MyTask IMAS); each side tests its half |
 | `config/initializers/helper_charts.rb:48` `Helpers::ChartsHelper` (empty module included in ActionView) | Engine wiring and dependencies | B | extension point with an empty default, reopened by mydeli_models and thecore_tracker_models (UIC-063); this gem tests the inclusion, each ATOM its charts |

@@ -18,13 +18,18 @@ class ForgeryNullSessionTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = @forgery_protection
   end
 
-  test "a sign-in with the form's token signs the user in" do
+  test "UIC-025 the strategy is NullSession" do
+    assert_equal ActionController::RequestForgeryProtection::ProtectionMethods::NullSession,
+                 ApplicationController.forgery_protection_strategy
+  end
+
+  test "UIC-025 a sign-in with the form's token signs the user in" do
     sign_in_with authenticity_token: form_token
 
     assert_signed_in
   end
 
-  test "a sign-in without a token creates no session and no remember-me cookie" do
+  test "UIC-025 a sign-in without a token creates no session and no remember-me cookie" do
     sign_in_with authenticity_token: nil
 
     assert_devise_ran
@@ -33,7 +38,7 @@ class ForgeryNullSessionTest < ActionDispatch::IntegrationTest
     assert_signed_out
   end
 
-  test "a sign-in with a wrong token creates no session" do
+  test "UIC-025 a sign-in with a wrong token creates no session" do
     open_session_with_form
     sign_in_with authenticity_token: "forged"
 
@@ -42,7 +47,7 @@ class ForgeryNullSessionTest < ActionDispatch::IntegrationTest
     assert_signed_out
   end
 
-  test "a sign-out without a token leaves the session signed in" do
+  test "UIC-025 a sign-out without a token leaves the session signed in" do
     sign_in_with authenticity_token: form_token
     assert_signed_in
 

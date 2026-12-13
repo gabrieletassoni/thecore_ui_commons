@@ -1,8 +1,4 @@
+# The fallback for a host without its own ApplicationController: config/initializers/after_initialize.rb
+# includes ConcernCommonApplicationController into it (UIC-024).
 class ApplicationController < ActionController::Base
-  before_action :setup_white_label
-
-  def setup_white_label
-    # Somewhat white label support
-    prepend_view_path(["vendor/custombuilds/#{ENV["COMPOSE_PROJECT_NAME"]}.#{ENV["BASE_DOMAIN"]}/deltas/app/views"]) if ENV["COMPOSE_PROJECT_NAME"].present? && ENV["BASE_DOMAIN"].present?
-  end
 end

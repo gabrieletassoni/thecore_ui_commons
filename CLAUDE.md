@@ -74,8 +74,8 @@ Configured in the GitHub repository settings, not in files:
 - CodeQL and Dependabot findings never block a release (brakeman and bundler-audit on the ATOM CI line do): GitHub notifies the owner. When one needs work, open a GitHub
   issue (see Agent skills).
 - `config/brakeman.ignore` (read by the line's brakeman) records the High `ForgerySetting` on
-  `ApplicationController` as a false positive: `ConcernCommonApplicationController`, included at
-  boot by `config/initializers/after_initialize.rb`, calls `protect_from_forgery with: :null_session,
+  `ApplicationController` as a false positive: `ConcernCommonApplicationController`, included
+  by `config/initializers/after_initialize.rb` in `config.to_prepare` (boot and every reload), calls `protect_from_forgery with: :null_session,
   prepend: true`. Each entry's `note` says why. `:null_session` (not `:exception`) is deliberate
   (GitHub #7): a request without a valid token runs against a throwaway session and cookie jar, so a
   forged sign-in sets no cookie and a forged sign-out ends nothing; no other cookie action changes
