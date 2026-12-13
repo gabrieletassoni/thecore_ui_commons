@@ -5,7 +5,7 @@ A Rails engine providing shared UI artifacts for [Thecore](https://github.com/ga
 ## What it provides
 
 - **Layouts** — Devise session page, Swagger UI, mailer (HTML + text)
-- **Partials** — Bootstrap flash alerts, Kaminari pagination, drag-drop file uploader, logos
+- **Partials** — Bootstrap flash alerts, Kaminari pagination, logos
 - **ECharts helpers** — Ruby classes for building Apache ECharts config server-side (`Vector`, `MultipleVectors`, `Binary`, `BinarySeries`, `Speedometer`, `Map`)
 - **Swagger versioning** — `/info/swagger/:version` with automatic version discovery from mounted routes
 - **Assets** — shared CSS/JS manifests, Active Job monitor, Devise i18n injection

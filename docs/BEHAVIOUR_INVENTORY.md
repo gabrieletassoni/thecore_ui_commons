@@ -375,52 +375,10 @@ it passes.
 
 ## File upload to the importer folder
 
-`ThecoreUiCommons.save_files(files)` (`lib/thecore_ui_commons.rb:38-46`) and the partial
-`app/views/thecore_utils/_drag_drop_uploader.html.erb` (a drop zone posting `files[]` by AJAX), with
-the settings `importer.import_from_folder` and `importer.extension` ([Seeds](#seeds)).
-
-Callers outside this gem: none. thecore-spot-items-importer has its own
-`ThecoreSpotItemsImporter.save_files` (`lib/thecore_spot_items_importer.rb:39`, called by
-`lib/root_actions/import.rb:26`), its own drop zone (`app/views/rails_admin/main/importer.html.erb`) and
-seeds the same two settings; no view anywhere renders `thecore_utils/drag_drop_uploader` (its only
-mention is the usage comment inside the partial).
-
-| id | risk | status | test |
-| --- | --- | --- | --- |
-| UIC-035 | data integrity | disputed: [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20) | |
-| UIC-036 | security | disputed: [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20) | |
-| UIC-037 | security | disputed: [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20) | |
-| UIC-038 | data integrity | disputed: [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20) | |
-| UIC-039 | other | disputed: [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20) | |
-
-**UIC-035 Accepted files are written under uploads.** *Today*: Given `importer.import_from_folder` = an
-existing folder `<dir>` and `importer.extension` = `txt`, when `save_files([a.txt, b.csv])` (uploaded
-files), then `<dir>/uploads/` is created and holds exactly
-`uploaded-<YYYYmmddHHMMSSLLL>-a.txt` (e.g. `uploaded-20261213055320196-a.txt`) with the uploaded bytes;
-`b.csv` is skipped silently; the return value is the given array (`["a.txt", "b.csv"]`). A relative
-folder is taken from the app root, an absolute one as is. *Intended* (maintainer, 2026-12-13, [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): drop (with `save_files` and the partial).
-
-**UIC-036 The extension check.** *Today*: Given `importer.extension` = `txt`, then `A.TXT` is skipped
-(case-sensitive). Given `txt, csv` (spaces removed), the pattern is `/\.txt|\.csv$/`: `ok.csv`,
-`evil.txt.rb` and `x.csv\nfoo` are written, `y.tx` is skipped. Given a blank extension, only a name
-ending in `.` (`noext.`) is written. *Intended* (maintainer, 2026-12-13, [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): drop (with `save_files` and the partial).
-
-**UIC-037 Path segments in a name.** *Today*: Given an uploaded file named `../../escape.txt` (as a direct
-caller could pass), then `Errno::ENOENT` (`…/uploads/uploaded-<ts>-../../escape.txt`) and nothing is
-written anywhere; the traversal fails only because `uploaded-<ts>-..` is not a folder. Rack's multipart
-parser already reduces `../../evil.txt` and `C:\dir\evil.txt` to `evil.txt` for real uploads. *Intended* (maintainer, 2026-12-13, [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): drop (with `save_files` and the partial).
-
-**UIC-038 Missing settings and limits.** *Today*: Given no `importer` settings, when `save_files([q.txt])`,
-then the folder `<app root>/uploads` is created and nothing is written (blank extension, UIC-036);
-`save_files([])` → `[]`; `save_files(nil)` → `NoMethodError`. No size limit; two files with the same
-name in the same millisecond end up as one (read only). *Intended* (maintainer, 2026-12-13, [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): drop (with `save_files` and the partial).
-
-**UIC-039 The drag-and-drop partial.** *Today*: Given locals `target`, `file_upload_desc`, `file_upload_sub`,
-`url`, when rendered, then a panel with the escaped description and subtitle, `div#<target>` as drop
-zone, a progress bar and a script that, on drop, POSTs every file as `files[]` with jQuery `$.ajax` to
-`url` (written ERB-escaped into a JS string: `/up?a=1&amp;b=&#39;2&#39;`), shows a check or an error
-icon (Font Awesome 4 classes), and re-enables the zone. It needs jQuery and Font Awesome from the page
-and sends no CSRF header itself (read only for the script). *Intended* (maintainer, 2026-12-13, [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): drop (with `save_files` and the partial).
+Removed in 3.7.0 ([#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)):
+`ThecoreUiCommons.save_files` and the partial `thecore_utils/_drag_drop_uploader` had no caller
+(thecore-spot-items-importer has its own `save_files`, drop zone and settings) and were unsafe as
+written. Their entries UIC-035..UIC-039 were deleted with the code; the ids are not reused.
 
 ## ECharts helpers
 
@@ -688,24 +646,10 @@ and `rails_charts` (any version); the licence is `MIT` with `LICENSE` among the 
 
 ## Seeds
 
-`db/seeds.rb`: prints `Loading ThecoreUiCommons seeds` and seeds `importer.import_from_folder` and
-`importer.extension` through `Thecore::Seed.save_setting` (thecore_auth_commons: writes when the row
-is missing or blank, keeps any other value, AUTH-012..018).
-
-Callers outside this gem: the hosts' `thecore:db:seed` / `thecore:db:update` (engine seeds in order);
-the settings are read by `ThecoreUiCommons.save_files` (dead, [File upload](#file-upload-to-the-importer-folder))
-and by thecore-spot-items-importer, whose `db/seeds.rb:3` seeds `importer.import_from_folder`
-`tmp/imports` too.
-
-| id | risk | status | test |
-| --- | --- | --- | --- |
-| UIC-069 | data integrity | disputed: [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20) | |
-
-**UIC-069 The importer settings are seeded once.** *Today*: Given no `importer` rows, when the seeds run, then
-`extension` = `txt` and `import_from_folder` = `tmp/imports`, with output `Loading ThecoreUiCommons
-seeds`, `Seed setting importer: import_from_folder written`, `Seed setting importer: extension
-written`; run again after an admin set `extension` to `csv`, both are `kept` and `csv` stays; a blank
-`extension` is written back to `txt`. *Intended* (maintainer, 2026-12-13, [#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): drop this gem's seeds; existing host rows stay.
+Removed in 3.7.0 ([#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)): this gem's
+`db/seeds.rb` seeded `importer.import_from_folder` and `importer.extension`, which only the deleted
+`save_files` read here; thecore-spot-items-importer seeds its own. Rows already in a host stay
+untouched. The entry UIC-069 was deleted with the file; the id is not reused. This gem has no seeds.
 
 ## Optional integrations
 
@@ -721,17 +665,14 @@ of 2026-12-13.
 | `app/views/layouts/devise/sessions.html.erb:27` `Rails.root.join("version").existence` | Sign-in routes and layout | C | host contract: the host's `version` file; present and absent cases are UIC-015 |
 | `app/assets/stylesheets/devise/sessions.scss:205` `@import '/devise/custom/sessions'` (an empty default here) | Sign-in routes and layout | B | extension point with a default: thecore_ui_rails_admin's `devise/custom/sessions.scss` wins on the asset path (UIC-021, probed in MyTask IMAS); each side tests its half |
 | `config/initializers/helper_charts.rb:48` `Helpers::ChartsHelper` (empty module included in ActionView) | Engine wiring and dependencies | B | extension point with an empty default, reopened by mydeli_models and thecore_tracker_models (UIC-063); this gem tests the inclusion, each ATOM its charts |
-| `app/views/thecore_utils/_drag_drop_uploader.html.erb:73-143` jQuery `$` and Font Awesome classes (unguarded, the page's scripts) | File upload to the importer folder | D | dropped with the partial ([#20](https://github.com/gabrieletassoni/thecore_ui_commons/issues/20)) |
 | `config/routes.rb` `ThecoreAuthCommons.respond_to?(:oauth_vars?)`, until 3.5 | Sign-in routes and layout | D | dead branch: `oauth_vars?` exists since thecore_auth_commons 3.5.2 and the gemspec requires `>= 3.7.1`; the probe was deleted at the adoption, `ThecoreAuthCommons.oauth_vars?` alone decides the OmniAuth callbacks controller |
 
 Not integrations: the Swagger version discovery reads the host's routes (`api/vN/info/swagger`, drawn
 by model_driven_api when the host loads it, ADR 0003) and names no constant of it: with no such
-route the list is empty. Swagger UI is vendored JS and CSS (no Ruby constant, UIC-006). `ThecoreSettings::Setting` in `ThecoreHelper#thecore_app_name` (UIC-014) and
-`Settings.ns(:importer)` in `ThecoreUiCommons.save_files` are thecore_settings, inside the
-dependency closure (via thecore_backend_commons). `Thecore::Seed` (seeds), `Users::SessionsController`
+route the list is empty. Swagger UI is vendored JS and CSS (no Ruby constant, UIC-006). `ThecoreSettings::Setting` in `ThecoreHelper#thecore_app_name` (UIC-014) is thecore_settings, inside the
+dependency closure (via thecore_backend_commons). `Users::SessionsController`
 and `Users::OmniauthCallbacksController` (routes), `CanCan::*`, Devise and Kaminari (required by
-thecore_auth_commons) are in the closure too. The `rails_admin.send(...)` in
-`thecore_utils/_drag_drop_uploader.html.erb` is inside a commented usage example, not code. The Dummy
+thecore_auth_commons) are in the closure too. The Dummy
 app's Gemfile adds only `pg`, `minitest`, `minitest-reporters` and the asset host contract
 (`sprockets-rails`, `sassc-rails`): no shipped Ruby code needs a gem missing from the gemspec. Declared
 but unused by this gem's code: `haml`, `haml-rails`, `groupdate` (dropped by [#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18)). The
