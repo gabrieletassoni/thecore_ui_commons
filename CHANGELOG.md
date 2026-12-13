@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.7.0] - 2026-12-13
+
+Phase B of the ATOM test standard (gabrieletassoni/thecore#43): the behaviour inventory is confirmed for every seam, each disputed entry fixed or dropped, every confirmed entry covered by a test named after it (#10-#29).
+
+### Changed
+- **Swagger page** (#10, #11, #12): Swagger UI 5.36.0 (Apache-2.0) is vendored in `vendor/swagger-ui` and served by the engine at `/info/swagger-ui/5.36.0/` (no cdnjs: it works offline; never through Sprockets, whose production CSS compressor cannot parse it), started from an asset script with `queryConfigEnabled: false`. The spec URL is path-only (`<RAILS_RELATIVE_URL_ROOT>/api/<v>/info/swagger.json`), so no request header reaches the page. `/info/swagger` answers `302` to the highest discovered version (`v2` when none; it was a `301` to `v2`); `/info/swagger.json` and a version the host does not serve (`v99`, `V2`, blank) answer `404`. Version Discovery matches only paths ending in `/api/vN/info/swagger`, one entry per version number, and is scanned once and memoised until the routes are loaded again (ADR 0002 amended).
+- **Access denied** (#15): a page request keeps the redirect with the message, but a signed-in user now goes back (same-host Referer) or to `after_sign_in_path_for` with the denied page forgotten (it looped); an XHR or JSON request gets `403` with `{"error": <message>}` instead of a redirect.
+- `ConcernCommonApplicationController` is included in `config.to_prepare` (a development reload no longer drops it) and its helpers are private, no longer action methods (#16).
+- `/` routes to thecore_auth_commons' `users/sessions#new`, like `/users/sign_in` (#13).
+- Sign-in page (#14): the title is `main.app_name`, else `APP_NAME`, else `Thecore` (`ThecoreHelper#thecore_app_name`, the RailsAdmin chain); the flash has no dead close button; the `mobile-web-app-capable` meta tag works (its name had trailing spaces); `devise/sessions.js` is an empty extension point (no console log).
+- gemspec (#18): `omniauth-rails_csrf_protection ~> 2.0`, `rails_charts ~> 1.0`, `required_ruby_version >= 3.3`, `changelog_uri` on `release/3`.
+- Translations (#23): Rails' own `errors.messages.invalid` applies again (this gem replaced it with "Invalid characters" for every model).
+
+### Removed
+- The ECharts helpers `Echarts::*` (#21): they live in myiot >= 3.4.0, their only user; `Echarts::Map` is gone.
+- `haml`, `haml-rails` and `groupdate` dependencies (#18): a host or ATOM using one declares it (mydeli_charts declares groupdate).
+- `ThecoreUiCommons.save_files`, the `thecore_utils/_drag_drop_uploader` partial and this gem's seeds of `importer.*` (#20); existing rows stay.
+- The Kaminari default-theme partials, the `layouts/mailer.*` every host overrides, `contact_mailer/contact_message` with `ThecoreHelper#line_break`, `manifest.json`, `browserconfig.xml`, `app/active_job_monitor.js` (#22).
+- `setup_white_label` (#17), `Abilities::ThecoreUiCommons`, the missing `db/migrate` path and the boot `puts` (#19).
+- Translation keys with no caller (#23): `admin.actions.charts`, `admin.links`, `admin.tools`, `advanced`, `contact`, `current_user`, `dashboard`, `devise.omniauth.labels`, `devise.sessions.new`, `dont_leve_or_drag_here`, `hello`, `main_records`, `manage`, `master_data`, `settings`, `sign_out`, `tiered_times`, and both `simple_form` locale files. `admin.settings.*`, the Setting model name and the importer keys stay.
+
+### Added
+- Tests for every confirmed entry, named after it (`UIC-…`); the Dummy app has a `ProbesController` and an `after_sign_in_path_for` stub (host contract of UIC-019).
+
 ## [3.6.0] - 2026-12-06
 
 ### Changed
