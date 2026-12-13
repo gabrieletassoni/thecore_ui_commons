@@ -2,7 +2,7 @@
 
 ## What this is
 
-A Rails engine gem (v3.6.0, Rails 8.1 only: `rails >= 8.1, < 8.2` in the gemspec) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, ECharts helpers, and Swagger versioning support.
+A Rails engine gem (v3.6.0, Rails 8.1 only: `rails >= 8.1, < 8.2` in the gemspec) that provides shared UI artifacts for all Thecore-based host applications: layouts, view partials, Sprockets assets, the charts helper extension point, and the Swagger UI page.
 
 ## Running tests
 
@@ -40,7 +40,7 @@ Tests run on **PostgreSQL only** (the sole DB target of all Thecore gems and hos
 
 **Swagger layout** — has no Bootstrap, jQuery or CDN. Swagger UI 5.36.0 is vendored in `vendor/swagger-ui` (`VENDORED.md`: source, licence, how to update) and served as is by a `Rack::Files` mount at `/info/swagger-ui/<version>`, never through Sprockets (the hosts' production CSS compressor, sassc, cannot parse its CSS). The page's own `thecore_ui_commons/swagger.{js,css}` (Sprockets) start it from `#swagger-ui[data-spec-url]` with `queryConfigEnabled: false` and hide its topbar; no inline script. The spec URL is path-only (`<RAILS_RELATIVE_URL_ROOT>/api/<v>/info/swagger.json`). `params[:version]` is stripped to letters and digits, and a version that is not discovered answers 404.
 
-**ECharts helpers** — plain Ruby classes in `lib/echarts/` (`Vector`, `MultipleVectors`, `Binary`, `BinarySeries`, `Speedometer`, `Map`). They return Apache ECharts-compatible config hashes. Host apps call them server-side and pass the result to the frontend.
+**Charts** — this gem ships no chart code of its own: `thecore_ui_commons.js` puts rails_charts' ECharts on every RailsAdmin page (through thecore_ui_rails_admin), and `Helpers::ChartsHelper` is an empty module included in every view that ATOMs reopen (mydeli_models, thecore_tracker_models). The `Echarts::*` config builders moved to myiot in 3.7.0.
 
 ## Conventions
 

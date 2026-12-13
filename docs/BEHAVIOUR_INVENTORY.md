@@ -382,75 +382,12 @@ written. Their entries UIC-035..UIC-039 were deleted with the code; the ids are 
 
 ## ECharts helpers
 
-`Echarts::Speedometer`, `Vector`, `MultipleVectors`, `Binary`, `BinarySeries`, `Map` (`lib/echarts/*.rb`,
-required by `lib/thecore_ui_commons.rb:8-13`): each `get_config(...)` returns a Hash of Apache ECharts
-options (Ruby symbols, camelCase keys) that the caller sends to the browser as JSON;
-`Speedometer.compute_percentage`, `compute_angle`, `compute_angles`, `compute_color` are its public
-building blocks. ECharts itself is rails_charts' asset (UIC-049).
-
-Callers outside this gem: only myiot (3.3.0, host myiot-default): `Myiot.chart_selector`
-(`lib/myiot.rb:61` Speedometer and `:62` Vector for scalar data, `:65` Binary and `:68` BinarySeries for
-binary data, `:82` MultipleVectors for vectors; `Map` only in commented-out lines 57-58), called by its
-`show_sample_chart` member action and its `user_dashboard` root action; myiot passes floats (`to_f`)
-for min, max and bounds and an Integer for binary values.
-
-| id | risk | status | test |
-| --- | --- | --- | --- |
-| UIC-040 | host contract | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-041 | host contract | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-042 | other | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-043 | host contract | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-044 | host contract | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-045 | host contract | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-046 | host contract | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-| UIC-047 | other | disputed: [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21) | |
-
-**UIC-040 The gauge.** *Today*: Given `Speedometer.get_config(50.0, 30.0, 70.0, -10.0, 120.0, "T", "S", "V")`,
-then `title` `{text: "T", subtext: "S"}`, a `saveAsImage` toolbox, and two `gauge` series: the first
-with `min -10.0`, `max 120.0`, `splitNumber 13.0` (`|(upper − lower) / lower|`), axis colours
-`[[0.3076923076923077, "tomato"], [0.6153846153846154, "limegreen"], [1, "tomato"]]` and
-`data [{value: 50.0, name: "V"}]`; the second (threshold marks, `z 3`) from `startAngle
-141.9230769230769` to `endAngle 58.84615384615384`, `min 30.0`, `max 70.0`, `splitNumber 1`. *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-041 Gauge colours and angles.** *Today*: Given `compute_color(min, max, min%, max%)`, then
-`(0, 0)` → `[[1, "dodgerblue"]]`; `(2, 8, 0.2, 0.8)` → `[[0.2, "tomato"], [0.8, "limegreen"], [1, "tomato"]]`;
-`(8, 2)` → `[[1, "limegreen"]]`; `(5, 5)` → `[[1, "dodgerblue"]]`; `(0, 8, 0, 0.8)` →
-`[[0.8, "limegreen"], [1, "tomato"]]`; `(2, 0, 0.2, 0)` → `[[0.2, "tomato"], [1, "limegreen"]]`; the
-colours are overridable (`color_ok`, `color_error`, `color_generic`). `compute_angle(p)` is
-`225 − p × 270` (`compute_angles(0.5, 0.0, 1.0)` → `[225.0, -45.0, 90.0]`). *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-042 Gauge edge cases.** *Today*: Given a lower bound `0` with Integers
-(`get_config(5, 2, 8, 0, 10, …)`), then `ZeroDivisionError`; with floats, `splitNumber` is `Infinity`
-(JSON `null`); given Integers `(5, 3, 8, 1, 11)`, then percentages are `0`: colours
-`[[0, "tomato"], [0, "limegreen"], [1, "tomato"]]`, threshold `startAngle 225`, `splitNumber 10`.
-Equal bounds `(10.0, 10.0)` give `splitNumber 0.0` and non-finite percentages. *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-043 The time series line.** *Today*: Given `Vector.get_config(["a", "b"], [1, 2], 0, 3, -1, 4, "T", "S",
-"X", "Y")`, then keys `grid, title, toolbox, tooltip, xAxis, yAxis, series`: toolbox `saveAsImage,
-dataView, dataZoom, restore`, tooltip `trigger "axis"`, `xAxis {type "category", data ["a", "b"], name
-"X"}`, `yAxis {type "value", name "Y", min -1, max 4}`, one smooth `line` series `Values` coloured
-`dodgerblue` with mark lines `Min Reference` at `0` (`limegreen`) and `Max Reference` at `3`
-(`tomato`). *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-044 Several series on one value axis.** *Today*: Given stacks `[[[1, 5], [2.5, 6]], [[0.5, 1]]]` and
-legend `["L1", "L2"]`, then `xAxis {type "value", data [0.5, 1, 2.5], min 0, max 3}` (sorted unique x,
-floor of the first, ceil of the last), one smooth `line` series per stack named after the legend with
-the stack as data and the same Min/Max mark lines, a scrolling legend at the bottom; a legend shorter
-than the stacks names the rest `nil`. Empty stacks or String x values → `NoMethodError`. *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-045 The current binary value.** *Today*: Given `Binary.get_config(value, "T", "S", "Y")`, then one `pie`
-series `Alert` (radius `50%`) with one datum `{value: value, name: "Y"}` coloured `limegreen` when
-`value == 0` and `tomato` otherwise (`1`, `"0"`, `nil` → `tomato`); tooltip `trigger "axis"`. *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-046 The binary time series.** *Today*: Given `BinarySeries.get_config(["a", "b", "c", "d"], ["1", 0, nil,
-"1.0"], …)`, then one `bar` series `Values` with one datum `{value: 1}` per x, coloured `tomato` where
-`values[i].to_i == 1` and `limegreen` otherwise (a missing value is `limegreen`), on a category x axis;
-the inputs are logged at debug level. *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
-
-**UIC-047 The path map.** *Today*: Given points `[[1, 2, "t1"], [3, 4, "t2"], [5, 6, "t3"]]`, then one `lines`
-series on `bmap` with two polyline segments `[[1, 2], [3, 4]]` (label `t2`) and `[[3, 4], [5, 6]]`
-(label `t3`), purple, opacity 0.6; `bmap` centred on `[120.13066322374, 30.240018034923]`, zoom 14,
-roam, a fixed grey style; fewer than two points → no segment; the title is not used. *Intended* (maintainer, 2026-12-13, [#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21)): drop here: the helpers move to myiot (Odoo 7152) with the ECharts decisions applied there; `Map` is deleted.
+Moved to myiot in 3.7.0 ([#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21), myiot
+3.4.0, Odoo 7152): `Echarts::Speedometer`, `Vector`, `MultipleVectors`, `Binary` and `BinarySeries`
+had myiot as their only caller and now live in its `lib/myiot/echarts` (its entries IOT-001..IOT-008,
+with the maintainer's fixes of 2026-12-13); `Echarts::Map` had no caller and was deleted. The entries
+UIC-040..UIC-047 were deleted with the code; the ids are not reused. ECharts itself stays on every
+RailsAdmin page through `thecore_ui_commons.js` (UIC-049).
 
 ## Assets and shared views
 
@@ -676,5 +613,4 @@ thecore_auth_commons) are in the closure too. The Dummy
 app's Gemfile adds only `pg`, `minitest`, `minitest-reporters` and the asset host contract
 (`sprockets-rails`, `sassc-rails`): no shipped Ruby code needs a gem missing from the gemspec. Declared
 but unused by this gem's code: `haml`, `haml-rails`, `groupdate` (dropped by [#18](https://github.com/gabrieletassoni/thecore_ui_commons/issues/18)). The
-ECharts helpers name no guard; their only consumer is myiot ([#21](https://github.com/gabrieletassoni/thecore_ui_commons/issues/21): they move to myiot, ADR 0014 kind A in
-spirit).
+ECharts helpers moved to myiot, their only consumer (ADR 0014 kind A in spirit, #21).
