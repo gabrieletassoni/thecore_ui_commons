@@ -9,7 +9,8 @@ Rails.application.routes.draw do
     
     devise_scope :user do
         scope ENV.fetch("RAILS_RELATIVE_URL_ROOT", "/") do
-            root to: "devise/sessions#new"
+            # thecore_auth_commons' controller, like /users/sign_in (UIC-011).
+            root to: "users/sessions#new"
         end
     end
 
