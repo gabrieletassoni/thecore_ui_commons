@@ -1,0 +1,30 @@
+// The Swagger page: the Version Nav Banner, and no Swagger UI topbar (its URL box would load any spec).
+.swagger-ui .topbar { display: none; }
+
+#version-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.82rem;
+  color: #64748b;
+
+  .vn-label { margin-right: 0.2rem; }
+
+  a {
+    display: inline-block;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    text-decoration: none;
+    border: 1px solid #3b82f6;
+    color: #3b82f6;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover, &.current { background: #3b82f6; color: #fff; }
+    &.current { pointer-events: none; }
+  }
+}

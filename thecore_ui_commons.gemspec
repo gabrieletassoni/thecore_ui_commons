@@ -21,7 +21,7 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "https://github.com/gabrieletassoni/thecore_ui_commons/blob/master/CHANGELOG.md"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]
+    Dir["{app,config,db,lib}/**/*", "vendor/swagger-ui/*", "LICENSE", "Rakefile", "README.md"]
   end
 
   # The Rails line of the ATOM CI line atom-ci/v3 (thecore ADR 0012): the only line this gem is

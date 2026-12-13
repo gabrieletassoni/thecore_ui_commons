@@ -16,6 +16,10 @@ require "omniauth/rails_csrf_protection"
 require "thecore_ui_commons/engine"
 
 module ThecoreUiCommons
+	# The Swagger UI vendored in vendor/swagger-ui (VENDORED.md) and served by config/routes.rb.
+	SWAGGER_UI_VERSION = "5.36.0".freeze
+	SWAGGER_UI_ROOT = File.expand_path("../vendor/swagger-ui", __dir__)
+
 	# A route path counts only when it ends in /api/vN/info/swagger, with Rails' optional format.
 	SWAGGER_ROUTE = %r{/api/(v\d+)/info/swagger(?:\(\.:format\))?\z}
 

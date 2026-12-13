@@ -1,12 +1,18 @@
+<!DOCTYPE html>
 <html>
   <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.19.5/swagger-ui.css" >
+    <title>API documentation</title>
+    <link rel="stylesheet" type="text/css" href="<%= @swagger_ui_path %>/swagger-ui.css">
+    <%= stylesheet_link_tag "thecore_ui_commons/swagger", media: :all %>
   </head>
 
   <body>
     <%= yield :version_nav %>
-    <div id="swagger-ui"></div>
-    <%=yield%>
+    <div id="swagger-ui" data-spec-url="<%= @swagger_json_url %>"></div>
+    <%= yield %>
+    <script src="<%= @swagger_ui_path %>/swagger-ui-bundle.js"></script>
+    <script src="<%= @swagger_ui_path %>/swagger-ui-standalone-preset.js"></script>
+    <%= javascript_include_tag "thecore_ui_commons/swagger" %>
   </body>
 </html>

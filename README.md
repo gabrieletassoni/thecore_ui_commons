@@ -25,3 +25,5 @@ The engine mounts automatically. No configuration required.
 The Swagger UI is available at `/info/swagger` (redirects to the highest API version the host serves, `/info/swagger/v2` when none is found; a version the host does not serve answers 404).
 
 If your app mounts `model_driven_api`, the engine discovers all available API versions by scanning `Rails.application.routes` for paths ending in `/api/vN/info/swagger` (once, on first use, again after the routes are reloaded). A version nav banner appears automatically above the Swagger UI — no configuration needed.
+
+The page uses Swagger UI 5.36.0 (Apache-2.0), vendored in `vendor/swagger-ui` with its licence and notices and served by the engine at `/info/swagger-ui/5.36.0/`: it works without Internet access and loads nothing from a CDN. The spec URL is path-only (`<RAILS_RELATIVE_URL_ROOT>/api/<version>/info/swagger.json`) and Swagger UI ignores `?url=` / `?configUrl=` in the address bar.
