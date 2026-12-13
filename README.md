@@ -6,7 +6,7 @@ A Rails engine providing shared UI artifacts for [Thecore](https://github.com/ga
 
 - **Layouts** — Devise session page, Swagger UI, mailer (HTML + text)
 - **Partials** — Bootstrap flash alerts, Kaminari pagination, logos
-- **ECharts helpers** — Ruby classes for building Apache ECharts config server-side (`Vector`, `MultipleVectors`, `Binary`, `BinarySeries`, `Speedometer`, `Map`)
+- **Charts** — ECharts (from rails_charts) on every RailsAdmin page and the `Helpers::ChartsHelper` extension point; the `Echarts::*` builders moved to mysensor (3.7.0)
 - **Swagger versioning** — `/info/swagger/:version` with automatic version discovery from mounted routes
 - **Assets** — shared CSS/JS manifests, Active Job monitor, Devise i18n injection
 

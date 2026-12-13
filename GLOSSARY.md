@@ -14,8 +14,8 @@ _Avoid_: plugin, gem module
 Sprockets-managed CSS (`thecore_ui_commons.scss`) and JS (`thecore_ui_commons.js`) manifests that host apps include. Split into sub-partials under `app/assets/stylesheets/thecore_ui_commons/` (e.g. `alerts.scss`, `variables.scss`).
 _Avoid_: asset bundle, stylesheet bundle
 
-**ECharts Helper**:
-A family of plain Ruby classes under `lib/echarts/` that generate Apache ECharts-compatible configuration hashes: `Vector`, `MultipleVectors`, `Binary`, `BinarySeries`, `Speedometer`, `Map`. Used by host apps to build chart config objects server-side before passing them to the frontend.
+**Charts Helper** (`Helpers::ChartsHelper`, `config/initializers/helper_charts.rb`):
+An empty module included in every view (`ActionView`): the extension point where ATOMs add chart methods built on rails_charts' helpers (myshop_models, thecore_tracker_models). The ECharts config builders (`Echarts::*`) that lived here moved to mysensor in 3.7.0.
 _Avoid_: chart builder, graph helper
 
 ### Layouts and partials
