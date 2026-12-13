@@ -4,11 +4,11 @@ A Rails engine providing shared UI artifacts for [Thecore](https://github.com/ga
 
 ## What it provides
 
-- **Layouts** — Devise session page, Swagger UI, mailer (HTML + text)
-- **Partials** — Bootstrap flash alerts, Kaminari pagination, logos
+- **Layouts** — Devise session page, Swagger UI
+- **Partials** — Bootstrap flash alerts, logos, footer
 - **Charts** — ECharts (from rails_charts) on every RailsAdmin page and the `Helpers::ChartsHelper` extension point; the `Echarts::*` builders moved to myiot (3.7.0)
 - **Swagger versioning** — `/info/swagger/:version` with automatic version discovery from mounted routes
-- **Assets** — shared CSS/JS manifests, Active Job monitor, Devise i18n injection
+- **Assets** — shared CSS/JS manifests (ECharts, colour variables, alerts), the sign-in page's CSS/JS
 
 ## Installation
 

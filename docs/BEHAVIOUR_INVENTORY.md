@@ -392,14 +392,18 @@ RailsAdmin page through `thecore_ui_commons.js` (UIC-049).
 ## Assets and shared views
 
 The rest of the front end shipped here. The precompile list (`config/initializers/assets.rb`) and
-Sprockets' `export_concurrent = false` (`config/initializers/application_config.rb:5-7`);
+Sprockets' `export_concurrent = false` (`config/initializers/application_config.rb`);
 `app/assets/javascripts/thecore_ui_commons.js` (requires rails_charts' `echarts.min.js` and
 `echarts/theme/dark.js`), `app/assets/stylesheets/thecore_ui_commons.scss` (empty, "override in your
 engine"), `thecore_ui_commons/variables.scss`, `thecore_ui_commons/alerts.scss`, the images `logo.svg`
-and `app_logo.svg`, and the unlinked `app/assets/javascripts/manifest.json`, `browserconfig.xml`,
-`app/active_job_monitor.js`; the views `app/views/kaminari/*` (seven pagination partials),
-`layouts/mailer.html.erb` / `mailer.text.erb`, `contact_mailer/contact_message.html.erb`, and
-`ThecoreHelper#line_break`.
+and `app_logo.svg`; the Swagger page's own `thecore_ui_commons/swagger.{js,scss}` are UIC-006's.
+
+Removed in 3.7.0 ([#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22)), no consumer
+anywhere: the Kaminari default-theme partials (`app/views/kaminari/*`), the mailer layouts
+(`layouts/mailer.*`, shadowed by every host's and Dummy app's own), `contact_mailer/contact_message`
+with `ThecoreHelper#line_break`, and the unlinked `manifest.json`, `browserconfig.xml` and
+`app/active_job_monitor.js`. Their entries UIC-053..UIC-057 were deleted with the files; the ids are
+not reused.
 
 Callers outside this gem: thecore_ui_rails_admin's `app/assets/javascripts/rails_admin/custom/ui.js.erb:1`
 (`//= require 'thecore_ui_commons'`: ECharts on every RailsAdmin page, which myiot's chart scripts and
@@ -407,70 +411,42 @@ thecore_tracker_models' rails_charts helpers rely on), its `rails_admin/custom/t
 (imports `thecore_ui_commons` and `thecore_ui_commons/alerts`), `variables.scss:19`, `dashboard.scss:1`
 and `devise/custom/sessions.scss:1` (import the variables); thecore-spot-overrides'
 `rails_admin/custom/thecore/theming.scss:2` (imports the variables); the hosts' own `app_logo.svg`
-(UIRA-046). No caller renders the Kaminari partials with the default theme (RailsAdmin passes
-`theme: 'ra-twitter-bootstrap'`, model_driven_api answers JSON), every host and the Dummy app have
-their own `layouts/mailer.*` (which shadow these), and no `ContactMailer` exists anywhere.
+(UIRA-046). 
 
 | id | risk | status | test |
 | --- | --- | --- | --- |
-| UIC-048 | host contract | confirmed | |
-| UIC-049 | host contract | confirmed | |
-| UIC-050 | host contract | confirmed | |
-| UIC-051 | other | confirmed | |
-| UIC-052 | host contract | confirmed | |
-| UIC-053 | other | disputed: [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22) | |
-| UIC-054 | other | disputed: [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22) | |
-| UIC-055 | security | disputed: [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22) | |
-| UIC-056 | other | disputed: [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22) | |
-| UIC-057 | other | disputed: [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22) | |
+| UIC-048 | host contract | confirmed | `test/assets_test.rb` |
+| UIC-049 | host contract | confirmed | `test/assets_test.rb` |
+| UIC-050 | host contract | confirmed | `test/assets_test.rb` |
+| UIC-051 | other | confirmed | `test/assets_test.rb` |
+| UIC-052 | host contract | confirmed | `test/assets_test.rb` |
 
 **UIC-048 The precompile list.** Given the host's Sprockets, then `app_logo.svg`, `logo.svg`,
-`devise/sessions.css`, `devise/sessions.js`, `thecore_ui_commons.js`, `thecore_ui_commons.css` and
-`thecore_ui_commons/variables.css` are added to `config.assets.precompile`, and the environment's
-`export_concurrent` is `false`.
+`devise/sessions.css`, `devise/sessions.js`, `thecore_ui_commons.js`, `thecore_ui_commons.css`,
+`thecore_ui_commons/variables.css`, `thecore_ui_commons/swagger.css` and `thecore_ui_commons/swagger.js`
+are added to `config.assets.precompile`, each resolves, each CSS one compiles under sassc's compressor
+(the hosts' production `css_compressor`), and the environment's `export_concurrent` is `false`.
 
 **UIC-049 The shared manifests.** Given the asset pipeline, then `thecore_ui_commons.js` is rails_charts'
-`echarts.min.js` followed by `echarts/theme/dark.js` (1,123,921 bytes, starting with the Apache licence
+`echarts.min.js` followed by `echarts/theme/dark.js` (over 1 MB, starting with the Apache licence
 header), and `thecore_ui_commons.css` is empty; a host or ATOM file with the same name earlier on the
-asset path replaces either.
+asset path replaces either. ECharts stays global on every RailsAdmin page (maintainer, 2026-12-13):
+myiot's and the tracker charts need it.
 
 **UIC-050 The colour variables.** Given an SCSS file importing `thecore_ui_commons/variables`, then
-it gets, each `!default` (so a value set before the import wins): `$primary #2e5670`, `$body-bg #fff`,
-`$background #f1f1f1`, `$shadows #1c3444`, `$text-highlight #fad23c`, `$neutral #999999`,
-`$success #37BC9B`, `$info #ebebeb`, `$warning #F6BB42`, `$danger #E9573F`, and the derived
-`$element*`, `$gray-*`, `$brand-*`, `$text*`, `$link*` (`$link-hover-decoration underline`); compiled
-alone it is empty CSS.
+it gets, each `!default` (so a value set before the import wins: `$primary: red` stays `red`):
+`$primary #2e5670`, `$body-bg #fff`, `$background #f1f1f1`, `$shadows #1c3444`, `$text-highlight
+#fad23c`, `$neutral #999999`, `$success #37BC9B`, `$info #ebebeb`, `$warning #F6BB42`, `$danger
+#E9573F`, and the derived `$element*`, `$gray-*`, `$brand-*`, `$text*`, `$link*`
+(`$link-hover-decoration underline`); compiled alone it is empty CSS.
 
 **UIC-051 Alert placement.** Given `thecore_ui_commons/alerts`, then `.alert` sits at the bottom
 right (`bottom 3.3em`, `right 2.5em`, `z-index 9999`, `border-radius 2em`, all `!important`) and fades
-from opacity 1 to 0 over 5 s after a 2 s delay, staying in the page.
+from opacity 1 to 0 over 5 s (`hideMe`) after a 2 s delay, staying in the page.
 
 **UIC-052 Default logos.** Given no host override, then `logo.svg` and `app_logo.svg` are the same
-Thecore SVG (533,498 bytes); a host's own `app_logo.svg` replaces the latter on the sign-in page
-(UIC-022) and in RailsAdmin (UIRA-046).
-
-**UIC-053 Kaminari default theme.** *Today*: Given a view calling `paginate` without `theme:`, then this gem's
-partials render `ul.pagination` with `li` items (`li.active` for the current page, `li.disabled` for a
-gap, first/prev/next/last links from `views.pagination.*`, `remote:` passed through) (read only: the
-Dummy app has no paginated page). *Intended* (maintainer, 2026-12-13, [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22)): drop (no consumer).
-
-**UIC-054 Mailer layouts.** *Today*: Given a mailer with no `layouts/mailer` of the host, then the HTML layout
-is an XHTML 1.0 Transitional document with `<body style="margin: 0;">` around the content, the text one
-the content alone (read only: the Dummy app's own layouts win, as every host's do). *Intended* (maintainer, 2026-12-13, [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22)): drop (no consumer).
-
-**UIC-055 The contact message view.** *Today*: Given `@name` `N`, `@email` `e@x` and `@message`
-`"hi\n<script>x</script><b>b</b>"`, when `contact_mailer/contact_message` renders, then the message is
-`hi<br>xb` (newlines become `<br>`, every other tag is stripped), preceded by the lines
-`contact_mailer.message.domain` (with `ENV["DOMAIN"]`) and `contact_mailer.message.from`, which are
-missing in both locales and render as `translation_missing` spans `Domain` and `From`. *Intended* (maintainer, 2026-12-13, [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22)): drop (no consumer).
-
-**UIC-056 Line breaks to br.** *Today*: Given `line_break("a\n<b>x</b>")`, then `"a<br/><b>x</b>"`, not marked
-HTML-safe (so `<%= %>` escapes it); `line_break(nil)` → `NoMethodError`. *Intended* (maintainer, 2026-12-13, [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22)): drop (no consumer).
-
-**UIC-057 Unlinked assets.** *Today*: Given the Dummy app in test, then `manifest.json` (short name `Thecore`,
-both logos, theme `#37505C`, standalone, portrait), `browserconfig.xml` (tile `mstile-150x150.png`,
-`#da532c`) and `app/active_job_monitor.js` (`console.log("APP/active_job_monitor.js")`) resolve, but
-they are not in the precompile list and no page links them (in production they are not served). *Intended* (maintainer, 2026-12-13, [#22](https://github.com/gabrieletassoni/thecore_ui_commons/issues/22)): drop (no consumer).
+Thecore SVG (533,498 bytes), both kept (maintainer, 2026-12-13); a host's own `app_logo.svg` replaces
+the latter on the sign-in page (UIC-022) and in RailsAdmin (UIRA-046).
 
 ## Translations
 

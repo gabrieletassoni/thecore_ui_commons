@@ -26,12 +26,6 @@ The Devise sign-in page layout (`/` and `/users/sign_in`). Includes the `_head`,
 **Shared Flash Partial** (`shared/_flash.html.erb`):
 Renders one Bootstrap-classed alert div per flash (no close button: the alerts fade out by CSS).
 
-**Kaminari Views** (`views/kaminari/`):
-Bootstrap-compatible pagination partials that override Kaminari's defaults app-wide.
-
-**Mailer Layout** (`layouts/mailer.html.erb` / `mailer.text.erb`):
-Base HTML and text layouts used by ActionMailer in host apps.
-
 **Swagger UI Layout** (`layouts/swagger.html.erb`, `views/info/swagger.html.erb`):
 Renders the vendored Swagger UI (`vendor/swagger-ui`, served at `/info/swagger-ui/<version>`) for API documentation via the `InfoController`.
 
@@ -60,9 +54,6 @@ _Avoid_: version detection, version enumeration, version scan, client-side probi
 
 **Logo SVGs** (`app/assets/images/`):
 `logo.svg` and `app_logo.svg` — default Thecore logo assets overridable by host apps.
-
-**Active Job Monitor** (`app/assets/javascripts/app/active_job_monitor.js`):
-JavaScript for polling and displaying background job status in the UI.
 
 **Sign-in script** (`app/assets/javascripts/devise/sessions.js`):
 An empty extension point the Devise Session Layout links; a host or ATOM earlier on the asset path replaces it.
