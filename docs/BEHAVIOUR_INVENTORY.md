@@ -16,8 +16,8 @@ shared views](#assets-and-shared-views), [Translations](#translations) and [Engi
 dependencies](#engine-wiring-and-dependencies) (the boot-time initializers and the gemspec). Every
 shipped file belongs to one seam: `lib/thecore_ui_commons/version.rb`, `lib/thecore_ui_commons/engine.rb`
 (an empty, non-isolated engine), the empty rake file `lib/tasks/thecore_ui_commons_tasks.rake` (no
-task) and `app/views/.keep` are internal to Engine wiring. This gem vendors no third-party JS or CSS:
-ECharts comes from rails_charts' assets and Swagger UI from cdnjs at page load.
+task) and `app/views/.keep` are internal to Engine wiring. This gem vendors one third-party package:
+ECharts comes from rails_charts' assets; the one exception is Swagger UI, vendored in `vendor/swagger-ui` (UIC-006).
 
 Values below come from probes in the Dummy app on PostgreSQL on 2026-12-13 (a scratch test, deleted
 afterwards; output kept outside the repo), with the bundle CI resolves after `bundle update`
@@ -41,8 +41,9 @@ The API documentation page. `ThecoreUiCommons.swagger_api_versions` / `swagger_a
 `GET /info/swagger/:version` (`config/routes.rb:16-19`, inside `scope RAILS_RELATIVE_URL_ROOT`),
 `InfoController#swagger` (`app/controllers/info_controller.rb`), the view `app/views/info/swagger.html.erb`
 (Version Nav Banner and the Swagger UI bootstrap script) and the layout `app/views/layouts/swagger.html.erb`.
-Swagger UI 3.19.5 (CSS and two scripts) is loaded from `cdnjs.cloudflare.com` by the browser, with no
-`integrity` attribute; it is not shipped. `InfoController < ApplicationController`, so the [Common
+Swagger UI 5.36.0 is vendored in `vendor/swagger-ui` and served as is by a `Rack::Files` mount at
+`/info/swagger-ui/5.36.0` (`config/routes.rb`); the page's own script and CSS are
+`thecore_ui_commons/swagger.{js,css}` (precompile list). Up to 3.6.0 Swagger UI 3.19.5 came from cdnjs. `InfoController < ApplicationController`, so the [Common
 ApplicationController](#common-applicationcontroller) applies (its stored location, UIC-028).
 
 Callers outside this gem: model_driven_api draws `api/v3/info/swagger` and `api/v2/info/swagger`
@@ -59,9 +60,9 @@ ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced b
 | UIC-003 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-004 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-005 | host contract | confirmed | `test/integration/swagger_test.rb` |
-| UIC-006 | host contract | disputed: [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12) | existing, not id-named: `test/integration/swagger_test.rb` |
+| UIC-006 | host contract | confirmed | `test/integration/swagger_test.rb` |
 | UIC-007 | security | confirmed | `test/integration/swagger_test.rb` |
-| UIC-008 | security | disputed: [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12) | |
+| UIC-008 | security | confirmed | `test/integration/swagger_test.rb` |
 | UIC-009 | other | confirmed | `test/integration/swagger_test.rb` |
 | UIC-010 | other | confirmed | `test/integration/swagger_test.rb` |
 
@@ -100,15 +101,22 @@ redirect keeps the request's own path prefix (read only for `RAILS_RELATIVE_URL_
 ([#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): before it, the redirect was
 always a `301` to `v2`, and `/info/swagger.json` redirected to `/info/swagger.json/v2`.
 
-**UIC-006 The Swagger UI page.** *Today*: Given any version segment, when `GET /info/swagger/v99` with no
-session, then `200` HTML in the `swagger` layout (no doctype, no Bootstrap or jQuery): the Swagger UI
-3.19.5 CSS and `swagger-ui-bundle.js` / `swagger-ui-standalone-preset.js` from
-`https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.19.5/`, a `#swagger-ui` element, and
-`SwaggerUIBundle({url: 'http://www.example.com:80/api/v99/info/swagger.json', dom_id: '#swagger-ui',
-deepLinking: true, …, layout: 'StandaloneLayout'})`. The URL is
-`<scheme>://<host>:<port><RAILS_RELATIVE_URL_ROOT>/api/<version>/info/swagger.json`, the port always
-written (`https://www.example.com:443/…` over HTTPS); with `RAILS_RELATIVE_URL_ROOT=/backend` it is
-`https://www.example.com:443/backend/api/v2/info/swagger.json` (read at each request). *Intended* (maintainer, 2026-12-13, [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)): Swagger UI 5.x (swagger-ui-dist, Apache-2.0) is vendored in the gem and served by the host's Sprockets (no CDN), initialised from an asset script (no inline script) with `queryConfigEnabled: false`; the spec URL is path-only, `<RAILS_RELATIVE_URL_ROOT>/api/<version>/info/swagger.json`. The page stays public (maintainer, 2026-12-13).
+**UIC-006 The Swagger UI page.** Given a served version, when `GET /info/swagger/v2` with no session,
+then `200` HTML (`<!DOCTYPE html>`) in the `swagger` layout (no Bootstrap, jQuery or CDN): the Swagger UI
+5.36.0 this gem vendors (`vendor/swagger-ui`, swagger-ui-dist, Apache-2.0) linked from
+`<RAILS_RELATIVE_URL_ROOT>/info/swagger-ui/5.36.0/` (`swagger-ui.css`, `swagger-ui-bundle.js`,
+`swagger-ui-standalone-preset.js`), the page's own `thecore_ui_commons/swagger.css` and
+`thecore_ui_commons/swagger.js` from the host's Sprockets, no inline script, and
+`<div id="swagger-ui" data-spec-url="/api/v2/info/swagger.json">`; with `RAILS_RELATIVE_URL_ROOT=/backend`
+(read at each request) the spec URL is `/backend/api/v2/info/swagger.json`. The script starts
+`SwaggerUIBundle` on `#swagger-ui` with the element's spec URL, `queryConfigEnabled: false`,
+`deepLinking: true` and the `StandaloneLayout`; the CSS hides Swagger UI's topbar. The three Swagger UI
+files are served as they are (never through Sprockets, whose production CSS compressor cannot parse
+them), with `cache-control: public, max-age=31536000, immutable`; any other path under that prefix
+answers `404`. The page needs no sign-in (maintainer, 2026-12-13). Fixed in 3.7.0
+([#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)): before it, Swagger UI 3.19.5
+came from cdnjs without integrity, started by an inline script with an absolute spec URL
+(`http://www.example.com:80/api/v2/info/swagger.json`).
 
 **UIC-007 The version segment is stripped to letters and digits and must be served.** Given discovered
 versions `["v2", "v3"]`, when `GET /info/swagger/v3`, then `200`; `v99`, `V2`, `v2%3Cscript%3E`
@@ -118,10 +126,11 @@ Dummy app), `/info/swagger/v2%3Cscript%3E` renders with the spec URL ending in
 3.7.0 ([#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): before it, any version,
 blank included, answered `200`.
 
-**UIC-008 The spec URL's host comes from the request headers.** *Today*: Given `GET /info/swagger/v2` with
-`Host: evil.example`, then the spec URL is `…://evil.example:443/api/v2/info/swagger.json`; with
-`X-Forwarded-Host: fwd.example`, `…://fwd.example:443/…` (Rails' `request.host`; no host
-allow-list in the test environment). *Intended* (maintainer, 2026-12-13, [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)): the spec URL is path-only (UIC-006): no request header is reflected in the page.
+**UIC-008 No request header reaches the page.** Given `GET /info/swagger/v2` with `Host: evil.example`
+and `X-Forwarded-Host: fwd.example`, then neither name appears in the page and the spec URL is
+`/api/v2/info/swagger.json`. Fixed in 3.7.0
+([#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)): before it, the spec URL's
+scheme, host and port came from the request (`…://evil.example:443/api/v2/info/swagger.json`).
 
 **UIC-009 Only HTML.** Given `GET /info/swagger/v2.json`, then `406` (no JSON template).
 
@@ -701,8 +710,7 @@ of 2026-12-13.
 
 Not integrations: the Swagger version discovery reads the host's routes (`api/vN/info/swagger`, drawn
 by model_driven_api when the host loads it, ADR 0003) and names no constant of it: with no such
-route the list is empty. Swagger UI is fetched by the browser from cdnjs (a network dependency, no
-Ruby constant; vendored in the gem by [#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)). `Settings.app_name rescue "Thecore"` in `layouts/_head.html.erb` and
+route the list is empty. Swagger UI is vendored JS and CSS (no Ruby constant, UIC-006). `Settings.app_name rescue "Thecore"` in `layouts/_head.html.erb` and
 `Settings.ns(:importer)` in `ThecoreUiCommons.save_files` are thecore_settings, inside the
 dependency closure (via thecore_backend_commons). `Thecore::Seed` (seeds), `Users::SessionsController`
 and `Users::OmniauthCallbacksController` (routes), `CanCan::*`, Devise and Kaminari (required by

@@ -20,5 +20,9 @@ Rails.application.routes.draw do
             "#{req.path.chomp('/')}/#{ThecoreUiCommons.swagger_api_versions.last || 'v2'}"
         }
         get '/info/swagger/:version', to: 'info#swagger'
+        # The vendored Swagger UI, as is: never through the host's Sprockets, whose production CSS
+        # compressor (sassc) cannot parse it (UIC-006). The version in the path makes it cacheable.
+        mount Rack::Files.new(ThecoreUiCommons::SWAGGER_UI_ROOT, "cache-control" => "public, max-age=31536000, immutable"),
+              at: "/info/swagger-ui/#{ThecoreUiCommons::SWAGGER_UI_VERSION}"
     end
 end

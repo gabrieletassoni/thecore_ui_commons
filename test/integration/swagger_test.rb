@@ -72,4 +72,59 @@ class SwaggerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_select "#version-nav", count: 0
   end
+  test "UIC-006 the Swagger UI page uses the Swagger UI this gem serves, with a path-only spec URL" do
+    get "/info/swagger/v2"
+
+    assert_response :ok
+    assert_match(/\A<!DOCTYPE html>/, response.body)
+    base = "/info/swagger-ui/#{ThecoreUiCommons::SWAGGER_UI_VERSION}"
+    assert_select "link[rel=stylesheet][href='#{base}/swagger-ui.css']"
+    assert_select "script[src='#{base}/swagger-ui-bundle.js']"
+    assert_select "script[src='#{base}/swagger-ui-standalone-preset.js']"
+    assert_select "script[src*='thecore_ui_commons/swagger']"
+    assert_select "#swagger-ui[data-spec-url='/api/v2/info/swagger.json']"
+    assert_no_match(/cdnjs|jquery|bootstrap/i, response.body)
+    assert_select "script:not([src])", count: 0
+  end
+
+  test "UIC-006 the spec URL keeps RAILS_RELATIVE_URL_ROOT, read at each request" do
+    ENV["RAILS_RELATIVE_URL_ROOT"] = "/backend"
+    get "/info/swagger/v2"
+
+    assert_select "#swagger-ui[data-spec-url='/backend/api/v2/info/swagger.json']"
+  ensure
+    ENV.delete("RAILS_RELATIVE_URL_ROOT")
+  end
+
+  test "UIC-006 the Swagger UI files are served by the gem, cacheable, nothing else" do
+    base = "/info/swagger-ui/#{ThecoreUiCommons::SWAGGER_UI_VERSION}"
+    { "swagger-ui-bundle.js" => "javascript", "swagger-ui-standalone-preset.js" => "javascript",
+      "swagger-ui.css" => "text/css" }.each do |file, type|
+      get "#{base}/#{file}"
+      assert_response :ok
+      assert_includes response.media_type, type
+      assert_match(/max-age=31536000/, response.headers["cache-control"])
+    end
+
+    get "#{base}/nope.js"
+    assert_response :not_found
+    get "#{base}/%2e%2e/%2e%2e/Gemfile"
+    assert_response :not_found
+  end
+
+  test "UIC-006 the page script starts Swagger UI from the page's spec URL, query configuration off" do
+    script = Rails.application.assets["thecore_ui_commons/swagger.js"].to_s
+
+    assert_match(/queryConfigEnabled:\s*false/, script)
+    assert_match(/dataset\.specUrl/, script)
+    assert_match(/StandaloneLayout/, script)
+  end
+
+  test "UIC-008 no request header reaches the page" do
+    get "/info/swagger/v2", headers: { "Host" => "evil.example", "X-Forwarded-Host" => "fwd.example" }
+
+    assert_response :ok
+    assert_no_match(/evil\.example|fwd\.example/, response.body)
+    assert_select "#swagger-ui[data-spec-url='/api/v2/info/swagger.json']"
+  end
 end

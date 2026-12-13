@@ -36,7 +36,7 @@ A reusable partial for drag-and-drop file uploads.
 Base HTML and text layouts used by ActionMailer in host apps.
 
 **Swagger UI Layout** (`layouts/swagger.html.erb`, `views/info/swagger.html.erb`):
-Renders the Swagger UI for API documentation via the `InfoController`.
+Renders the vendored Swagger UI (`vendor/swagger-ui`, served at `/info/swagger-ui/<version>`) for API documentation via the `InfoController`.
 
 ### Controllers and helpers
 
