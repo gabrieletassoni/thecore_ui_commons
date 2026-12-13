@@ -24,4 +24,4 @@ The engine mounts automatically. No configuration required.
 
 The Swagger UI is available at `/info/swagger` (redirects to `/info/swagger/v2`).
 
-If your app mounts `model_driven_api`, the engine discovers all available API versions at startup by scanning `Rails.application.routes` for paths matching `api/vN/info/swagger`. A version nav banner appears automatically above the Swagger UI — no configuration needed.
+If your app mounts `model_driven_api`, the engine discovers all available API versions by scanning `Rails.application.routes` for paths ending in `/api/vN/info/swagger` (once, on first use, again after the routes are reloaded). A version nav banner appears automatically above the Swagger UI — no configuration needed.
