@@ -45,11 +45,15 @@ class SwaggerAccessTest < ActionDispatch::IntegrationTest
     assert_select "#swagger-ui[data-spec-url='/api/v3/info/swagger.json']"
   end
 
-  test 'UIC-070 the bare page still redirects to a version; any version page asks for sign-in first' do
+  test 'UIC-005 the bare page redirects to the highest version without a session too' do
     get '/info/swagger'
-    assert_redirected_to 'http://www.example.com/info/swagger/v3'
 
+    assert_redirected_to 'http://www.example.com/info/swagger/v3'
+  end
+
+  test 'UIC-070 a version not discovered asks for sign-in too, telling nothing about versions' do
     get '/info/swagger/v99'
+
     assert_redirected_to 'http://www.example.com/users/sign_in'
   end
 end

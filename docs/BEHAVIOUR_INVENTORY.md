@@ -62,7 +62,7 @@ ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced b
 | UIC-002 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-003 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-004 | other | confirmed | `test/thecore_ui_commons_test.rb` |
-| UIC-005 | host contract | confirmed | `test/integration/swagger_test.rb` |
+| UIC-005 | host contract | confirmed | `test/integration/swagger_test.rb`, `test/integration/swagger_access_test.rb` |
 | UIC-006 | host contract | confirmed | `test/integration/swagger_test.rb`, `test/integration/swagger_ui_assets_test.rb` |
 | UIC-007 | security | confirmed | `test/integration/swagger_test.rb` |
 | UIC-008 | security | confirmed | `test/integration/swagger_test.rb` |
@@ -125,7 +125,8 @@ needed none, maintainer 2026-12-13). Fixed in 3.7.0
 came from cdnjs without integrity, started by an inline script with an absolute spec URL
 (`http://www.example.com:80/api/v2/info/swagger.json`).
 
-**UIC-007 The version segment is stripped to letters and digits and must be served.** Given discovered
+**UIC-007 The version segment is stripped to letters and digits and must be served.** For an active
+signed-in User (without a session any version page is UIC-070's redirect to sign-in, `v99` included). Given discovered
 versions `["v2", "v3"]`, when `GET /info/swagger/v3`, then `200`; `v99`, `V2`, `v2%3Cscript%3E`
 (stripped to `v2script`) and `%20` (stripped to blank) answer `404`. Given no discovered version (the
 Dummy app), `/info/swagger/v2%3Cscript%3E` renders with the spec URL ending in
@@ -151,7 +152,8 @@ banner.
 `authenticate_user!` before the page, because the spec it loads needs a User (model_driven_api MDA-097:
 an active Devise session on the same host, or a JWT). Given no session, when `GET /info/swagger/v3`, then
 `302` to `http://www.example.com/users/sign_in` with `/info/swagger/v3` stored as the page to return to
-(UIC-028; the host's `after_sign_in_path_for` sends the User back there, thecore_ui_rails_admin); the
+(UIC-028; the host's `after_sign_in_path_for` sends every User back there, thecore_ui_rails_admin >= 3.11.0,
+UIRA-038); the
 same for a version not discovered (`v99`): without a session nothing tells which versions exist. Given a
 locked User's session (`active_for_authentication?` false), the same redirect: Devise ends the session.
 Given an active signed-in User, `200` and the page (UIC-006..UIC-010, a version not discovered `404`).

@@ -27,7 +27,6 @@ class SwaggerUiAssetsTest < ActionDispatch::IntegrationTest
     assert_match(/queryConfigEnabled:\s*false/, script)
     assert_match(/dataset\.specUrl/, script)
     assert_match(/StandaloneLayout/, script)
-    # No online validator: it would send the spec URL to a third party and badge a private spec INVALID (#30).
     assert_match(/validatorUrl:\s*null/, script)
   end
 end
