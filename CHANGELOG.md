@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- **Swagger page** (#30): only an active signed-in User sees `/info/swagger/:version`; anyone else is sent to the sign-in page and back afterwards, instead of a page whose spec answers 401 (model_driven_api MDA-097). A locked User is sent to sign-in the same way. `/info/swagger` still redirects to the highest version, and JWT-only clients still read `swagger.json` directly. Swagger UI starts with `validatorUrl: null`: no request to `validator.swagger.io` (which disclosed the spec URL to a third party and showed a misleading "INVALID" badge) (UIC-006, UIC-070).
+
 ## [3.7.0] - 2026-12-13
 
 Phase B of the ATOM test standard (gabrieletassoni/thecore#43): the behaviour inventory is confirmed for every seam, each disputed entry fixed or dropped, every confirmed entry covered by a test named after it (#10-#29).

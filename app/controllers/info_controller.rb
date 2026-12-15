@@ -1,5 +1,9 @@
 class InfoController < ApplicationController
     layout 'swagger'
+    # The spec this page loads needs a User (model_driven_api MDA-097): without an active session the
+    # page could only show a 401, so it sends the visitor to sign-in and back here afterwards (UIC-070).
+    before_action :authenticate_user!
+
     def swagger
         @version = params[:version].to_s.gsub(/[^a-zA-Z0-9]/, '')
         @versions = ThecoreUiCommons.swagger_api_versions

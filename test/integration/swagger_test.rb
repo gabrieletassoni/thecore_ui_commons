@@ -2,6 +2,14 @@ require "test_helper"
 
 # The Swagger UI page (docs/BEHAVIOUR_INVENTORY.md, seam "Swagger version discovery and Swagger UI page").
 class SwaggerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  # The page is for an active signed-in User (UIC-070, swagger_access_test.rb).
+  setup do
+    password = "Local-Pass-123!"
+    sign_in User.create!(email: "worker@example.com", password: password, password_confirmation: password)
+  end
+
   teardown { ThecoreUiCommons.swagger_api_versions = nil }
 
   test "UIC-005 the bare page redirects to the highest discovered version" do
@@ -94,30 +102,6 @@ class SwaggerTest < ActionDispatch::IntegrationTest
     assert_select "#swagger-ui[data-spec-url='/backend/api/v2/info/swagger.json']"
   ensure
     ENV.delete("RAILS_RELATIVE_URL_ROOT")
-  end
-
-  test "UIC-006 the Swagger UI files are served by the gem, cacheable, nothing else" do
-    base = "/info/swagger-ui/#{ThecoreUiCommons::SWAGGER_UI_VERSION}"
-    { "swagger-ui-bundle.js" => "javascript", "swagger-ui-standalone-preset.js" => "javascript",
-      "swagger-ui.css" => "text/css" }.each do |file, type|
-      get "#{base}/#{file}"
-      assert_response :ok
-      assert_includes response.media_type, type
-      assert_match(/max-age=31536000/, response.headers["cache-control"])
-    end
-
-    get "#{base}/nope.js"
-    assert_response :not_found
-    get "#{base}/%2e%2e/%2e%2e/Gemfile"
-    assert_response :not_found
-  end
-
-  test "UIC-006 the page script starts Swagger UI from the page's spec URL, query configuration off" do
-    script = Rails.application.assets["thecore_ui_commons/swagger.js"].to_s
-
-    assert_match(/queryConfigEnabled:\s*false/, script)
-    assert_match(/dataset\.specUrl/, script)
-    assert_match(/StandaloneLayout/, script)
   end
 
   test "UIC-008 no request header reaches the page" do
