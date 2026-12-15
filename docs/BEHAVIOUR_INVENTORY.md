@@ -63,11 +63,12 @@ ADR 0003 (no model_driven_api dependency) apply; the startup scan was replaced b
 | UIC-003 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-004 | other | confirmed | `test/thecore_ui_commons_test.rb` |
 | UIC-005 | host contract | confirmed | `test/integration/swagger_test.rb` |
-| UIC-006 | host contract | confirmed | `test/integration/swagger_test.rb` |
+| UIC-006 | host contract | confirmed | `test/integration/swagger_test.rb`, `test/integration/swagger_ui_assets_test.rb` |
 | UIC-007 | security | confirmed | `test/integration/swagger_test.rb` |
 | UIC-008 | security | confirmed | `test/integration/swagger_test.rb` |
 | UIC-009 | other | confirmed | `test/integration/swagger_test.rb` |
 | UIC-010 | other | confirmed | `test/integration/swagger_test.rb` |
+| UIC-070 | security | confirmed | `test/integration/swagger_access_test.rb` |
 
 **UIC-001 Version discovery reads the host's routes.** Given routes whose paths are
 `/api/v2/info/swagger(.:format)`, `/api/v3/info/swagger(.:format)`, `/api/v2/users(.:format)` and
@@ -104,7 +105,7 @@ redirect keeps the request's own path prefix (read only for `RAILS_RELATIVE_URL_
 ([#11](https://github.com/gabrieletassoni/thecore_ui_commons/issues/11)): before it, the redirect was
 always a `301` to `v2`, and `/info/swagger.json` redirected to `/info/swagger.json/v2`.
 
-**UIC-006 The Swagger UI page.** Given a served version, when `GET /info/swagger/v2` with no session,
+**UIC-006 The Swagger UI page.** Given a served version, when an active signed-in User (UIC-070) `GET /info/swagger/v2`,
 then `200` HTML (`<!DOCTYPE html>`) in the `swagger` layout (no Bootstrap, jQuery or CDN): the Swagger UI
 5.36.0 this gem vendors (`vendor/swagger-ui`, swagger-ui-dist, Apache-2.0) linked from
 `<RAILS_RELATIVE_URL_ROOT>/info/swagger-ui/5.36.0/` (`swagger-ui.css`, `swagger-ui-bundle.js`,
@@ -113,10 +114,13 @@ then `200` HTML (`<!DOCTYPE html>`) in the `swagger` layout (no Bootstrap, jQuer
 `<div id="swagger-ui" data-spec-url="/api/v2/info/swagger.json">`; with `RAILS_RELATIVE_URL_ROOT=/backend`
 (read at each request) the spec URL is `/backend/api/v2/info/swagger.json`. The script starts
 `SwaggerUIBundle` on `#swagger-ui` with the element's spec URL, `queryConfigEnabled: false`,
-`deepLinking: true` and the `StandaloneLayout`; the CSS hides Swagger UI's topbar. The three Swagger UI
+`deepLinking: true`, `validatorUrl: null` (no online validator: Swagger UI's default sends the spec URL to
+`validator.swagger.io`, which cannot read a private spec and badges it `INVALID`, #30) and the
+`StandaloneLayout`; the CSS hides Swagger UI's topbar. The three Swagger UI
 files are served as they are (never through Sprockets, whose production CSS compressor cannot parse
 them), with `cache-control: public, max-age=31536000, immutable`; any other path under that prefix
-answers `404`. The page needs no sign-in (maintainer, 2026-12-13). Fixed in 3.7.0
+answers `404`. The Swagger UI files need no sign-in; the page does since #30 (UIC-070; up to 3.7.0 it
+needed none, maintainer 2026-12-13). Fixed in 3.7.0
 ([#12](https://github.com/gabrieletassoni/thecore_ui_commons/issues/12)): before it, Swagger UI 3.19.5
 came from cdnjs without integrity, started by an inline script with an absolute spec URL
 (`http://www.example.com:80/api/v2/info/swagger.json`).
@@ -142,6 +146,20 @@ scheme, host and port came from the request (`…://evil.example:443/api/v2/info
 `<a href="/info/swagger/v2">v2</a>` and the current one as `<a href="#" class="current">v3</a>`
 (each link is the request path with its last segment replaced). With zero or one version there is no
 banner.
+
+**UIC-070 The Swagger page is for an active signed-in User.** `InfoController` runs Devise's
+`authenticate_user!` before the page, because the spec it loads needs a User (model_driven_api MDA-097:
+an active Devise session on the same host, or a JWT). Given no session, when `GET /info/swagger/v3`, then
+`302` to `http://www.example.com/users/sign_in` with `/info/swagger/v3` stored as the page to return to
+(UIC-028; the host's `after_sign_in_path_for` sends the User back there, thecore_ui_rails_admin); the
+same for a version not discovered (`v99`): without a session nothing tells which versions exist. Given a
+locked User's session (`active_for_authentication?` false), the same redirect: Devise ends the session.
+Given an active signed-in User, `200` and the page (UIC-006..UIC-010, a version not discovered `404`).
+`GET /info/swagger` still redirects to the highest version without a session (UIC-005). JWT-only
+clients read `swagger.json` directly and never open this page. Added in
+[#30](https://github.com/gabrieletassoni/thecore_ui_commons/issues/30): before it, the page rendered for
+anyone and, without a session, showed "Failed to load API definition … 401" (reported as a bug on a
+host's Labs installation).
 
 ## Sign-in routes and layout
 
