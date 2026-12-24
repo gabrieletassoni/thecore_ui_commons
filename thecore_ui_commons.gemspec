@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "thecore_backend_commons", "~> 3.0"
   # 3.7.1 refuses a locked user on every login channel exactly like a wrong password (private tracker
   # #6051): this gem no longer signs them out itself, with a message telling that the account exists.
-  spec.add_dependency "thecore_auth_commons", "~> 3.7", ">= 3.7.1"
+  spec.add_dependency "thecore_auth_commons", "~> 3.8"
   # 2.x: no ActiveSupport::Configurable (deprecated on Rails 8.1, gone in 8.2); every host resolves it.
   spec.add_dependency "omniauth-rails_csrf_protection", "~> 2.0"
   # thecore_ui_commons.js requires its echarts.min.js on every RailsAdmin page (UIC-049).
