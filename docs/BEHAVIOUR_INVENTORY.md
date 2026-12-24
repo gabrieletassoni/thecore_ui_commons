@@ -569,7 +569,7 @@ no output at boot.
 `password` and `user[password]` are logged as `[FILTERED]`.
 
 **UIC-068 The dependency closure.** Given the gemspec, then the runtime dependencies are exactly
-`rails >= 8.1, < 8.2`, `thecore_backend_commons ~> 3.0`, `thecore_auth_commons ~> 3.7, >= 3.7.1`,
+`rails >= 8.1, < 8.2`, `thecore_backend_commons ~> 3.0`, `thecore_auth_commons ~> 3.8`,
 `omniauth-rails_csrf_protection ~> 2.0` and `rails_charts ~> 1.0`; `required_ruby_version` is
 `>= 3.3`, `changelog_uri` points to `release/3`, the licence is `MIT` with `LICENSE` among the files, and
 the vendored Swagger UI (`vendor/swagger-ui/*`) is packaged. Fixed in 3.7.0
