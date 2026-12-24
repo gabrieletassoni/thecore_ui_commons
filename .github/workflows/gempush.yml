@@ -22,5 +22,6 @@ jobs:
     uses: gabrieletassoni/thecore/.github/workflows/atom-ci.yml@atom-ci/v3
     with:
       publish-target: rubygems
-    secrets:
-      RUBYGEMS_AUTH_TOKEN: ${{ secrets.RUBYGEMS_AUTH_TOKEN }}
+    # No secrets: the line publishes through RubyGems trusted publishing (thecore_devcontainer#101).
+    # The gem's trusted publisher: repository gabrieletassoni/thecore_ui_commons, workflow repository
+    # gabrieletassoni/thecore, workflow file atom-ci.yml, no environment.
