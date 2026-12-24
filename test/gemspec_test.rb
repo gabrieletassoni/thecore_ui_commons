@@ -20,7 +20,7 @@ class GemspecTest < Minitest::Test
   def test_UIC_068_the_dependency_closure # rubocop:disable Naming/MethodName -- test names start with the entry id
     expected = {
       "rails" => [">= 8.1", "< 8.2"], "thecore_backend_commons" => ["~> 3.0"],
-      "thecore_auth_commons" => ["~> 3.7", ">= 3.7.1"], "omniauth-rails_csrf_protection" => ["~> 2.0"],
+      "thecore_auth_commons" => ["~> 3.8"], "omniauth-rails_csrf_protection" => ["~> 2.0"],
       "rails_charts" => ["~> 1.0"]
     }
     actual = SPEC.runtime_dependencies.to_h { |d| [d.name, d.requirement.to_s.split(", ").sort] }
